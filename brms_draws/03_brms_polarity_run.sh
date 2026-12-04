@@ -35,9 +35,9 @@ default_groups=(
     "fungi_mit"
     "protists_mit"
     "plants_mit"
-    #"protists_plt"
-    #"metazoans_mit"
-    #"plants_plt"
+    "protists_plt"
+    "metazoans_mit"
+    "plants_plt"
 )
 if [ $# -eq 0 ]; then
     groups=("${default_groups[@]}")
