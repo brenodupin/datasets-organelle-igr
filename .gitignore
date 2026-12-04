@@ -10,8 +10,13 @@ all_groups_brms_results.txt
 .env
 
 taxonomy/*
-brms_draws/
+brms_draws/*/
 brms_draws_*.tar.zst
+
+brms_combined/*
+!brms_combined/brms_combined.R
+!brms_combined/prepare_combined.ipynb
+!brms_combined/run_combined.sh
 
 fungi_mit/*
 !fungi_mit/fungi_mit.tsv
