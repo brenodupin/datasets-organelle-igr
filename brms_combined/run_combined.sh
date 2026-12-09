@@ -6,7 +6,7 @@
 #SBATCH --mem=64G
 #SBATCH --output=%x_%j.out
 #SBATCH --mail-type=END,FAIL
-#SBATCH --mail
+#SBATCH --mail-user=bdupin@uwo.ca
 
 
 module use "$HOME/modulefiles"
