@@ -15,6 +15,7 @@ brms_draws_*.tar.zst
 
 brms_combined/*
 !brms_combined/brms_combined.R
+!brms_combined/brms_combined_custom_stan.R
 !brms_combined/prepare_combined.ipynb
 !brms_combined/run_combined.sh
 
