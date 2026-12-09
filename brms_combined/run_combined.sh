@@ -18,7 +18,7 @@ set -u
 dir="${SLURM_SUBMIT_DIR:-$(pwd)}"
 cd "$dir" || exit 1
 
-r_script="${dir}/brms_combined.R"
+r_script="${dir}/${R_SCRIPT:-brms_combined_custom_stan.R}"
 tree="${dir}/tree.nwk"
 igr="${dir}/brms_input.tsv"
 results_txt="${dir}/brms_combined.txt"
