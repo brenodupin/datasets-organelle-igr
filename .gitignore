@@ -12,6 +12,8 @@ all_groups_brms_results.txt
 taxonomy/*
 brms_draws/*/
 brms_draws_*.tar.zst
+*.tar.zst
+*.tar.zst.md5
 
 brms_combined/*
 !brms_combined/brms_combined.R
