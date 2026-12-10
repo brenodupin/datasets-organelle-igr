@@ -92,8 +92,8 @@ lineage_levels <- c("plants", "protists", "green_algae")
 flank_col <- "log10_max_flanking_gene_len"
 
 n_chains <- 4
-iter_n <- 3000
-warmup_n <- 1000
+iter_n <- as.integer(Sys.getenv("BRMS_ITER", "3000"))
+warmup_n <- as.integer(Sys.getenv("BRMS_WARMUP", "1000"))
 adapt_delta <- 0.95
 max_treedepth <- 12
 options(mc.cores = n_chains)
