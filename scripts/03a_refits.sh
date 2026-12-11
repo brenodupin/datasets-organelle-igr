@@ -2,8 +2,12 @@
 set -eu
 project_dir="$(dirname "$(dirname "$(realpath "${BASH_SOURCE[0]}")")")"
 
-# If your data directory moves, edit this line; every group path is built from it.
+###############################################################
+# IF YOUR DATA DIRECTORY MOVES, EDIT THIS LINE.
+# Every group path is built from it.
 base=${project_dir}
+# Default points to the dataset-organelle-igr directory.
+###############################################################
 
 R_pol=${project_dir}/scripts/brms_polarity.R
 R_type_length=${project_dir}/scripts/brms_type_length.R
