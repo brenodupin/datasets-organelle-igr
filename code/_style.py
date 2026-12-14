@@ -173,3 +173,119 @@ def save_figure(fig, name, scope):
     path = out_path(name, scope)
     fig.savefig(path, dpi=300, bbox_inches="tight")
     print(f"Saved figure to: {path}")
+
+
+# ---------------------------------------------------------------------------
+# Tables (table1.ipynb, st_*.ipynb)
+# ---------------------------------------------------------------------------
+POLARITY_3BIN = {"++": "same", "--": "same", "+-": "conv", "-+": "div"}
+CLASSES = ["same", "conv", "div"]
+CLASS_NAMES = {
+    "same": "Same-polarity",
+    "conv": "Convergent",
+    "div": "Divergent",
+    "opposite": "Opposite-polarity",
+}
+
+
+def load_genomes(g):
+    """<g>.tsv: genomes after upstream QC (AN, Genome_length, ncbi_taxid, ncbi_genus)."""
+    return pl.read_csv(
+        BASE / g / f"{g}.tsv",
+        separator="\t",
+        columns=["AN", "Genome_length", "ncbi_taxid", "ncbi_genus"],
+        schema_overrides={"AN": pl.Utf8, "ncbi_taxid": pl.Utf8, "ncbi_genus": pl.Utf8},
+    )
+
+
+def load_summary(g):
+    """<g>_summary_igr.tsv: every extracted IGR before any filter, with a `pclass` column:
+    same / conv / div, or terminal (`T`, linear records) / unknown_strand (`?`)."""
+    df = pl.read_csv(
+        BASE / g / f"{g}_summary_igr.tsv",
+        separator="\t",
+        columns=["ID", "AN", "Polarity", "Length"],
+        schema_overrides={"ID": pl.Utf8, "AN": pl.Utf8, "Polarity": pl.Utf8, "Length": pl.Int64},
+    )
+    df = df.with_columns(
+        pl.when(pl.col("Polarity").str.contains("T", literal=True))
+        .then(pl.lit("terminal"))
+        .when(pl.col("Polarity").str.contains("?", literal=True))
+        .then(pl.lit("unknown_strand"))
+        .when(pl.col("Polarity").is_in(list(POLARITY_3BIN)))
+        .then(pl.col("Polarity").replace_strict(POLARITY_3BIN, default=None))
+        .otherwise(pl.lit("UNEXPECTED"))
+        .alias("pclass")
+    )
+    bad = df.filter(pl.col("pclass") == "UNEXPECTED")
+    if bad.height:
+        raise ValueError(f"{g}: unexpected Polarity values {bad['Polarity'].unique().to_list()}")
+    return df
+
+
+def load_reps(g):
+    """AN set of the seed 1 genus representatives, or None."""
+    for run in ("brms_type_length", "brms_polarity_sensitivity"):
+        f = BASE / g / run / "genus_representatives.tsv"
+        if f.exists():
+            return set(pl.read_csv(f, separator="\t", columns=["AN"], schema_overrides={"AN": pl.Utf8})["AN"])
+    return None
+
+
+def read_row(path, **startswith):
+    """First row of a results TSV (optionally filtered: column=prefix), as a dict, or None."""
+    if not path.exists():
+        return None
+    df = pl.read_csv(path, separator="\t", null_values=["NA", "NaN"], infer_schema_length=None)
+    for col, prefix in startswith.items():
+        df = df.filter(pl.col(col).cast(pl.Utf8).str.starts_with(prefix))
+    return df.row(0, named=True) if df.height else None
+
+
+def with_opposite(df):
+    """Append the conv + div rows again, labelled `opposite`."""
+    return pl.concat(
+        [
+            df,
+            df.filter(pl.col("polarity_3bin") != "same").with_columns(
+                pl.lit("opposite").alias("polarity_3bin")
+            ),
+        ]
+    )
+
+
+def fmt_num(x, digits=2):
+    if x is None or (isinstance(x, float) and np.isnan(x)):
+        return None
+    return f"{x:.{digits}f}"
+
+
+def fmt_ci(est, lo, hi, digits=2):
+    """'est (lo, hi)'."""
+    if est is None or lo is None or hi is None:
+        return None
+    return f"{est:.{digits}f} ({lo:.{digits}f}, {hi:.{digits}f})"
+
+
+def fmt_iqr(med, q1, q3, digits=0):
+    """'median (q1–q3)'."""
+    if med is None:
+        return None
+    return f"{med:.{digits}f} ({q1:.{digits}f}–{q3:.{digits}f})"
+
+
+def fmt_p(p):
+    """Posterior probability, with >0.9999 / <0.0001 at the extremes."""
+    if p is None:
+        return None
+    if p >= 0.99995:
+        return ">0.9999"
+    if p <= 0.00005:
+        return "<0.0001"
+    return f"{p:.4f}"
+
+
+def save_table(df, name):
+    path = CODE_DIR / f"{name}.tsv"
+    df.write_csv(path, separator="\t", null_value="-")
+    print(f"Saved table to: {path} ({df.height} rows)")
