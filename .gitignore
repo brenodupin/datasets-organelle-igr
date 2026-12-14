@@ -1,3 +1,7 @@
+# Python cache
+__pycache__/
+*.pyc
+
 sandbox/
 logs/
 code/enrich_data/
@@ -53,27 +57,17 @@ protists_plt/*
 !protists_plt/protists_plt.tsv
 !protists_plt/tree.nwk
 
-code/figure1.png
-code/figure1.tiff
+# code/: generated outputs (every notebook writes next to itself)
+code/*.png
+code/*.tiff
+code/*.tsv
+code/*.xlsx
+!code/QC_ANS_removed.tsv
+code/enrich_data/
+code/tables/
 
-code/figure2.png
-code/figure2.tiff
-
-code/figure3.png
-code/figure3.tiff
-
-code/supplementary_figure1.png
-code/supplementary_figure2.png
-code/supplementary_figure3.png
-code/supplementary_figure4.png
-code/supplementary_figures.ipynb
-
-code/supplementary_figure1.png
-
-code/supplementary_table1.tsv
-code/supplementary_table2.tsv
-code/supplementary_table3.tsv
-code/supplementary_table4.tsv
-code/supplementary_table5.tsv
+# code/: local scratch
+code/old_*/
+code/*.zip
 
 all_groups_models.tar.zst
