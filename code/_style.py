@@ -205,7 +205,12 @@ def load_summary(g):
         BASE / g / f"{g}_summary_igr.tsv",
         separator="\t",
         columns=["ID", "AN", "Polarity", "Length"],
-        schema_overrides={"ID": pl.Utf8, "AN": pl.Utf8, "Polarity": pl.Utf8, "Length": pl.Int64},
+        schema_overrides={
+            "ID": pl.Utf8,
+            "AN": pl.Utf8,
+            "Polarity": pl.Utf8,
+            "Length": pl.Int64,
+        },
     )
     df = df.with_columns(
         pl.when(pl.col("Polarity").str.contains("T", literal=True))
@@ -219,7 +224,9 @@ def load_summary(g):
     )
     bad = df.filter(pl.col("pclass") == "UNEXPECTED")
     if bad.height:
-        raise ValueError(f"{g}: unexpected Polarity values {bad['Polarity'].unique().to_list()}")
+        raise ValueError(
+            f"{g}: unexpected Polarity values {bad['Polarity'].unique().to_list()}"
+        )
     return df
 
 
@@ -228,7 +235,11 @@ def load_reps(g):
     for run in ("brms_type_length", "brms_polarity_sensitivity"):
         f = BASE / g / run / "genus_representatives.tsv"
         if f.exists():
-            return set(pl.read_csv(f, separator="\t", columns=["AN"], schema_overrides={"AN": pl.Utf8})["AN"])
+            return set(
+                pl.read_csv(
+                    f, separator="\t", columns=["AN"], schema_overrides={"AN": pl.Utf8}
+                )["AN"]
+            )
     return None
 
 
@@ -236,7 +247,9 @@ def read_row(path, **startswith):
     """First row of a results TSV (optionally filtered: column=prefix), as a dict, or None."""
     if not path.exists():
         return None
-    df = pl.read_csv(path, separator="\t", null_values=["NA", "NaN"], infer_schema_length=None)
+    df = pl.read_csv(
+        path, separator="\t", null_values=["NA", "NaN"], infer_schema_length=None
+    )
     for col, prefix in startswith.items():
         df = df.filter(pl.col(col).cast(pl.Utf8).str.starts_with(prefix))
     return df.row(0, named=True) if df.height else None
