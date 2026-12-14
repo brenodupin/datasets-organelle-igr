@@ -41,6 +41,14 @@ LABELS = {
     "green_algae_plt": "Green algae",
 }
 
+ORGANELLE = {g: "mitochondria" if g.endswith("_mit") else "plastids" for g in GROUPS}
+
+
+def long_label(g):
+    """e.g. 'Plants (plastids)'."""
+    return f"{LABELS[g]} ({ORGANELLE[g]})"
+
+
 SCOPES = {
     "seed1": "brms_type_length",
     "unfiltered": "brms_polarity_sensitivity_unfiltered",
@@ -56,6 +64,8 @@ COLOR_DIV = "#03045E"  # deep navy
 VIOLIN_COLOR = "#009E73"  # teal green
 COLOR_SIZE = "#E69F00"  # orange (genome size)
 COLOR_IGF = "#CC79A7"  # reddish purple (intergenic fraction)
+COLOR_GREY = "#8a8984"
+COLOR_HIGHLIGHT = "#F0E442"  # yellow
 
 # R1.4 / Figure 3 settings (also used by extra_tables §8)
 MIN_PAIRS = 5
