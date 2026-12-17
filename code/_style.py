@@ -303,6 +303,7 @@ def save_table(df, name):
     df.write_csv(path, separator="\t", null_value="-")
     print(f"Saved table to: {path} ({df.height} rows)")
 
+
 def show(obj):
     """Render obj in Jupyter; do nothing when run as a plain script."""
     try:
