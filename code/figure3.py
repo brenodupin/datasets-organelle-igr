@@ -1,3 +1,15 @@
+# %% [markdown]
+# # Figure 3: opposite-polarity prevalence vs genome size and intergenic fraction
+#
+# **Inputs** (`<g>` = each of the 8 datasets, e.g. `plants_plt/`)
+# - `<g>/brms_type_length/brms_input.tsv`: fitted IGRs, seed 1 (`scripts/02_prepare_brms`)
+#
+# **Outputs** (`code/`)
+# - `figure3.png`
+#
+# **Scope:** `SCOPE=unfiltered python code/figure3.py` reads
+# `<g>/brms_polarity_sensitivity_unfiltered/brms_input.tsv` and writes `figure3_unfiltered.png`.
+
 # %%
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
@@ -22,7 +34,7 @@ print(
 
 # %%
 # Opposite-polarity prevalence (count-based: convergent + divergent IGRs / all IGRs) per genome,
-# correlated with genome size and intergenic fraction. Same function, seed and bootstrap as extra_tables §8.
+# correlated with genome size and intergenic fraction. Same function, seed and bootstrap as st_prevalence_correlations.
 TARGETS = {
     "genome_size_bp": "genome size",
     "intergenic_fraction": "intergenic fraction",

@@ -1,5 +1,15 @@
 # %% [markdown]
-# Dataset overview
+# # Dataset overview
+#
+# **Inputs** (`<g>` = each of the 8 datasets, e.g. `plants_plt/`)
+# - `<g>/<g>.tsv`: genomes after upstream QC, and `<g>/<g>_summary_igr.tsv`: every extracted IGR
+#   (`scripts/01_prepare_igr.sh`)
+# - `code/QC_ANS_removed.tsv`: genome records removed by upstream QC
+# - `<g>/brms_type_length/brms_input.tsv`: fitted IGRs, seed 1 (`scripts/02_prepare_brms`)
+# - `<g>/brms_polarity_sensitivity_unfiltered/brms_input.tsv`: fitted IGRs, all genomes
+#
+# **Outputs** (`code/`)
+# - `st_dataset_overview.tsv`
 
 # %%
 import polars as pl

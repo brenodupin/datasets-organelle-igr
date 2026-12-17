@@ -1,5 +1,14 @@
 # %% [markdown]
-# Refits forest plot
+# # Refits forest plot
+#
+# **Inputs** (`<g>` = each of the 8 datasets, e.g. `plants_plt/`)
+# - `<g>/brms_type_length/`: main run (`scripts/02_prepare_brms`, `scripts/03_run_brms.sh`)
+# - `<g>/brms_refits/<run>/`: refits (`scripts/02a_refits`, `scripts/03a_refits.sh`)
+# - from each run folder: `brms_type_length_row.tsv` and `brms_contrast_row.tsv` (`both` rows),
+#   `brms_polarity_row.tsv` (`gene_gene_only`)
+#
+# **Outputs** (`code/`)
+# - `sf_refits_forest.png`
 
 # %%
 import math

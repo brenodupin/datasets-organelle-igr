@@ -1,11 +1,16 @@
 # %% [markdown]
-# Seed robustness: one genome per genus vs all genomes, and seeds 1-5
+# # Seed robustness: one genome per genus vs all genomes, and seeds 1-5
 #
-# Draws the two robustness checks of the genus filter from the outputs of
-# `brms_draws/04_compile_polarity_sensitivity.ipynb` (which does the analysis; run it first):
-# - (a) Stage 1: seed 1 vs unfiltered (polarity model), with seeds 2-5 as grey rings
-# - (b) Stage 2: seeds 1-5, polarity model and full model
-# Fold scale with 95% CrIs. Missing runs are left blank.
+# **Inputs**
+# - `brms_draws/compiled_polarity/metrics_long.tsv` (`brms_draws/04_compile_polarity_sensitivity`)
+#
+# **Outputs** (`code/`)
+# - `sf_seed_robustness.png`
+#
+# **Run first:** `brms_draws/04_compile_polarity_sensitivity` (after the seed draws in `brms_draws/`).
+#
+# Panels: (a) seed 1 vs unfiltered (polarity model), seeds 2-5 as grey rings; (b) seeds 1-5, polarity model and
+# full model. Fold scale with 95% CrIs; missing runs are left blank.
 
 # %%
 import matplotlib.pyplot as plt

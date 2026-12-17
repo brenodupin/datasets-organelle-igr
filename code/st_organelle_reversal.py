@@ -1,5 +1,20 @@
 # %% [markdown]
-# Plastid vs mitochondrial divergent/convergent reversal
+# # Plastid vs mitochondrial divergent/convergent reversal
+#
+# **Inputs** (`<g>` = each of the 8 datasets, e.g. `plants_plt/`)
+# - `brms_combined/brms_combined_row.tsv`, `brms_combined_reversal.tsv`, `brms_combined.txt`:
+#   combined model (`brms_combined/run_combined.sh`)
+# - `code/tables/st_organelle_contrasts_{contrasts,per_dataset}.tsv`: separate-fit contrasts
+#   (`code/st_organelle_contrasts.R`)
+# - `<g>/brms_type_length/brms_contrast_row.tsv` and `<plastid g>/brms_refits/ir_dedup/brms_contrast_row.tsv`
+#   (`scripts/03_run_brms.sh`, `scripts/03a_refits.sh`): check only
+#
+# **Outputs** (`code/`)
+# - `st_organelle_reversal.tsv`: per lineage
+# - `st_organelle_reversal_groups.tsv`: the six groups of the combined model
+#
+# **Slow:** `RUN_R = True` reruns `st_organelle_contrasts.R`, which reads every
+# `brms_model_cache_both.rds` in `<g>/brms_type_length/` and `<plastid g>/brms_refits/ir_dedup/`.
 
 # %%
 import re

@@ -1,5 +1,12 @@
 # %% [markdown]
-# Zero-length IGRs
+# # Zero-length IGRs
+#
+# **Inputs** (`<g>` = each of the 8 datasets, e.g. `plants_plt/`)
+# - `<g>/<g>_summary_igr.tsv`: every extracted IGR (`scripts/01_prepare_igr.sh`)
+# - `<g>/brms_type_length/genus_representatives.tsv`: seed 1 genomes (`scripts/02_prepare_brms`)
+#
+# **Outputs** (`code/`)
+# - `st_zero_length.tsv`
 
 # %%
 import polars as pl

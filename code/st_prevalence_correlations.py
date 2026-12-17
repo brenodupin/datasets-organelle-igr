@@ -1,5 +1,15 @@
 # %% [markdown]
-# Opposite-polarity prevalence vs genome size and intergenic fraction
+# # Opposite-polarity prevalence vs genome size and intergenic fraction
+#
+# **Inputs** (`<g>` = each of the 8 datasets, e.g. `plants_plt/`)
+# - `<g>/brms_type_length/brms_input.tsv`: fitted IGRs, seed 1 (`scripts/02_prepare_brms`)
+#
+# **Outputs** (`code/`)
+# - `st_prevalence_correlations.tsv`: correlations
+# - `st_prevalence_correlations_shares.tsv`: length share − count share
+#
+# **Scope:** `SCOPE=unfiltered python code/st_prevalence_correlations.py` reads
+# `<g>/brms_polarity_sensitivity_unfiltered/brms_input.tsv` and adds `_unfiltered` to both output names.
 
 # %%
 import numpy as np

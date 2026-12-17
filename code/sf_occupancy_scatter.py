@@ -1,5 +1,14 @@
 # %% [markdown]
-# Occupancy scatter: opposite-polarity share of IGRs vs share of intergenic bp.
+# # Occupancy scatter: opposite-polarity share of IGRs vs share of intergenic bp
+#
+# **Inputs** (`<g>` = each of the 8 datasets, e.g. `plants_plt/`)
+# - `<g>/brms_type_length/brms_input.tsv`: fitted IGRs, seed 1 (`scripts/02_prepare_brms`)
+#
+# **Outputs** (`code/`)
+# - `sf_occupancy_scatter.png`
+#
+# **Scope:** `SCOPE=unfiltered python code/sf_occupancy_scatter.py` reads
+# `<g>/brms_polarity_sensitivity_unfiltered/brms_input.tsv` and writes `sf_occupancy_scatter_unfiltered.png`.
 
 # %%
 import matplotlib.pyplot as plt

@@ -1,5 +1,13 @@
 # %% [markdown]
-# Table 1: dataset composition and raw IGR length
+# # Table 1: dataset composition and raw IGR length
+#
+# **Inputs** (`<g>` = each of the 8 datasets, e.g. `plants_plt/`)
+# - `<g>/brms_type_length/brms_input.tsv`: fitted IGRs, seed 1 (`scripts/02_prepare_brms`)
+# - `<g>/brms_type_length/brms_sigma_icc_row.tsv`: ICC (`scripts/03_run_brms.sh`)
+# - `<g>/brms_type_length/brms_contrast_row.tsv`, `both` row: divergent/convergent ratio (`scripts/03_run_brms.sh`)
+#
+# **Outputs** (`code/`)
+# - `table1.tsv`
 
 # %%
 import polars as pl

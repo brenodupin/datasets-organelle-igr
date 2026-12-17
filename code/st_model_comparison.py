@@ -1,5 +1,14 @@
 # %% [markdown]
-# Model comparison: polarity-only, +length, +type, +both
+# # Model comparison: polarity-only, +length, +type, +both
+#
+# **Inputs** (`<g>` = each of the 8 datasets, e.g. `plants_plt/`)
+# - `<g>/brms_polarity/brms_polarity_row.tsv`: polarity-only model (`scripts/03_run_brms.sh`)
+# - `<g>/brms_type_length/brms_type_length_row.tsv` and `brms_type_length.txt` (k-fold block): covariate models
+#   (`scripts/03_run_brms.sh`)
+#
+# **Outputs** (`code/`)
+# - `st_model_comparison.tsv`
+
 # %%
 import re
 

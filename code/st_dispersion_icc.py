@@ -1,5 +1,11 @@
 # %% [markdown]
-# Dispersion and ICC
+# # Dispersion and ICC
+#
+# **Inputs** (`<g>` = each of the 8 datasets, e.g. `plants_plt/`)
+# - `<g>/brms_type_length/brms_sigma_icc_row.tsv`: residual-SD ratios and ICC (`scripts/03_run_brms.sh`)
+#
+# **Outputs** (`code/`)
+# - `st_dispersion_icc.tsv`
 
 # %%
 import polars as pl

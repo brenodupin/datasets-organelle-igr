@@ -1,3 +1,16 @@
+# %% [markdown]
+# # Figure 2: polarity fold changes vs same-polarity IGRs
+#
+# **Inputs** (`<g>` = each of the 8 datasets, e.g. `plants_plt/`)
+# - `<g>/brms_type_length/brms_input.tsv`: fitted IGRs, seed 1 (`scripts/02_prepare_brms`)
+# - `<g>/brms_type_length/brms_type_length_row.tsv`, `both` row: model results (`scripts/03_run_brms.sh`)
+#
+# **Outputs** (`code/`)
+# - `figure2.png`
+#
+# **Scope:** `SCOPE=unfiltered python code/figure2.py` reads `brms_input.tsv` and the polarity-only
+# `brms_polarity_row.tsv` from `<g>/brms_polarity_sensitivity_unfiltered/` and writes `figure2_unfiltered.png`.
+
 # %%
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches

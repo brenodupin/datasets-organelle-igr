@@ -1,5 +1,12 @@
 # %% [markdown]
-# Posterior predictive checks
+# # Posterior predictive checks
+#
+# **Inputs** (`<g>` = each of the 8 datasets, e.g. `plants_plt/`)
+# - `<g>/brms_ppc/ppc_rows.tsv` and `ppc_yrep_{both,sigma}.tsv.gz`: sampled IGRs and simulated lengths
+#   (`scripts/04_brms_ppc.sh`)
+#
+# **Outputs** (`code/`)
+# - `sf_ppc.png`
 
 # %%
 import matplotlib.pyplot as plt

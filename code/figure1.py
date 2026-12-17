@@ -1,3 +1,15 @@
+# %% [markdown]
+# # Figure 1: within-genome length difference and intergenic occupancy
+#
+# **Inputs** (`<g>` = each of the 8 datasets, e.g. `plants_plt/`)
+# - `<g>/brms_type_length/brms_input.tsv`: fitted IGRs, seed 1 (`scripts/02_prepare_brms`)
+#
+# **Outputs** (`code/`)
+# - `figure1.png`
+#
+# **Scope:** `SCOPE=unfiltered python code/figure1.py` reads
+# `<g>/brms_polarity_sensitivity_unfiltered/brms_input.tsv` and writes `figure1_unfiltered.png`.
+
 # %%
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches

@@ -79,7 +79,7 @@ COLOR_IGF = "#CC79A7"  # reddish purple (intergenic fraction)
 COLOR_GREY = "#8a8984"
 COLOR_HIGHLIGHT = "#F0E442"  # yellow
 
-# R1.4 / Figure 3 settings (also used by extra_tables §8)
+# Figure 3 settings (also used by st_prevalence_correlations)
 MIN_PAIRS = 5
 N_BOOT = 2000
 SEED = 42
