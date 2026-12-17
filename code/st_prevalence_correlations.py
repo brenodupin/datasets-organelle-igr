@@ -22,7 +22,7 @@ import _style as st
 # %%
 #### SETTINGS ####
 # SCOPE env variable (default seed1): "seed1": one genome per genus | "unfiltered": all genomes
-SCOPE = st.get_scope("seed 1")
+SCOPE = st.get_scope("seed1")
 ##################
 SUFFIX = "" if SCOPE == "seed1" else f"_{SCOPE}"
 PREVALENCE = {"prev_count": "count-based", "prev_length": "length-based"}
