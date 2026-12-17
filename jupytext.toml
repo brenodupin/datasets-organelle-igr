@@ -1,0 +1,5 @@
+# Every notebook is paired with a .py script in "percent" format (cells start with "# %%").
+# The .py files are what git tracks; the .ipynb files are local, regenerated from them.
+formats = "ipynb,py:percent"
+# Leave out kernel/version metadata so diffs only show code changes
+notebook_metadata_filter = "-all"

@@ -72,3 +72,7 @@ code/old_*/
 code/*.zip
 
 all_groups_models.tar.zst
+
+# notebooks are tracked as paired .py scripts in percent format (jupytext.toml);
+# the .ipynb copies stay local
+*.ipynb
