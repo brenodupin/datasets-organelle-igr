@@ -1,14 +1,5 @@
 # %% [markdown]
-# # Refits forest plot (R2.1a, R2.1b, R2.2, R2.7)
-#
-# Per dataset, the main estimate (seed 1, Figure 2 "both" model) beside each robustness refit
-# (`<g>/brms_refits/<run>/`), on the fold scale with 95% CrIs:
-# - conv/same and div/same: `brms_type_length_row.tsv`, "both" row
-# - div/conv: `brms_contrast_row.tsv`, "both" row
-#
-# `gene_gene_only` was fitted with the polarity model only, so it is drawn from `brms_polarity_row.tsv`
-# (hollow marker). That row has no div/conv, so it is missing from the div/conv panel.
-# A run that is not done (or not applicable, e.g. `ir_dedup` for mitochondria) is left blank.
+# Refits forest plot
 
 # %%
 import math

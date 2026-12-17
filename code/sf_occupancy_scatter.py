@@ -1,10 +1,5 @@
 # %% [markdown]
-# # Occupancy scatter: opposite-polarity share of IGRs vs share of intergenic bp (R1.4)
-#
-# One point per genome: x = opposite-polarity IGRs as % of the genome's IGRs (count),
-# y = % of the genome's intergenic nucleotides in opposite-polarity IGRs (length).
-# Points above the diagonal: opposite-polarity IGRs hold more intergenic bp than their count share.
-# Built from the fitted IGRs (`_style.load_input`), the same data as Figures 1-3.
+# Occupancy scatter: opposite-polarity share of IGRs vs share of intergenic bp.
 
 # %%
 import matplotlib.pyplot as plt

@@ -1,10 +1,5 @@
 # %% [markdown]
-# # Dispersion and ICC (R2.6)
-#
-# Per dataset (seed 1), from `brms_type_length/brms_sigma_icc_row.tsv`:
-# - residual-SD ratios of convergent and divergent vs same-polarity IGRs from the distributional model
-#   (`sigma ~ polarity_3bin`), with the direction of the 95% CrI (increased / decreased / n.s.), and the baseline SD;
-# - ICC_taxon (share of variance from the taxon effect) of the +length, +type and +both models.
+# Dispersion and ICC
 
 # %%
 import polars as pl

@@ -1,21 +1,5 @@
 # %% [markdown]
-# # Dataset overview (R2.3, Minor 1)
-#
-# One row per dataset × scope:
-# - `all extracted`: every genome in `<g>.tsv` (after upstream QC) and every IGR TIGRE extracted (counts only;
-#   the class counts exclude terminal and unknown-strand IGRs, which have their own columns). This row also gives the
-#   genome records removed by upstream QC (`QC_ANS_removed.tsv`). Zero-length IGRs: `st_zero_length`.
-# - `seed1` (one genome per genus, the data of every model) and `unfiltered` (all genomes): the fitted IGRs.
-#
-# Statistics (fitted IGRs only):
-# - Median (IQR) IGR length in bp per class.
-# - Within-genome Δ (opposite − same): Δlog10 = median log10(L_opp) − median log10(L_same); Δbp = median L_opp − median L_same.
-#   Median (IQR) over genomes, and % of genomes with Δ > 0.
-# - Mann-Whitney probability, per genome: P(an opposite-polarity IGR is longer than a same-polarity IGR), ties counted
-#   as ½ (the normalised U statistic, 0.5 = no difference). Median (IQR) over genomes and % of genomes > 0.5;
-#   also for convergent and divergent IGRs separately. Defined for every fitted genome (each has ≥ 1 IGR per class).
-#
-# The `Overall` rows pool all genomes of the eight datasets.
+# Dataset overview
 
 # %%
 import polars as pl

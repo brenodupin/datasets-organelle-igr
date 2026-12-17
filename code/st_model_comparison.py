@@ -1,14 +1,5 @@
 # %% [markdown]
-# # Model comparison: polarity-only, +length, +type, +both
-#
-# Per dataset (seed 1), the convergent/same and divergent/same folds (95% CrI) of the four models, and the k-fold
-# comparison of the three covariate models (difference in expected log predictive density from the best model, and its SE).
-# - Folds, N and the ELPD difference: `brms_polarity/brms_polarity_row.tsv` and `brms_type_length/brms_type_length_row.tsv`
-#   (ELPD difference = `kfold_elpd` − the best `kfold_elpd`).
-# - SE of the ELPD difference: not in the TSV (it needs pointwise ELPDs), so it is read from the k-fold block of
-#   `brms_type_length.txt` by row label (`m_len`, `m_type`, `m_both`). The block's `elpd_diff` must match the TSV-derived
-#   value (it is rounded to 0.1), otherwise the notebook stops: the `.txt` would be from another run.
-
+# Model comparison: polarity-only, +length, +type, +both
 # %%
 import re
 

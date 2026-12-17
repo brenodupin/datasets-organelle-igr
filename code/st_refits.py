@@ -1,20 +1,5 @@
 # %% [markdown]
-# # Robustness refits (R2.1a, R2.1b, R2.2, R2.7)
-#
-# The numbers behind `sf_refits_forest`: per dataset × run, genomes and IGRs fitted, and the convergent/same,
-# divergent/same and divergent/convergent folds (95% CrI).
-# - `main`: `<g>/brms_type_length/`; refits: `<g>/brms_refits/<run>/`.
-# - Folds: `brms_type_length_row.tsv`, `both` row; div/conv: `brms_contrast_row.tsv`, `both` row.
-# - `gene_gene_only` was fitted with the polarity model only (`brms_polarity_row.tsv`), which has no div/conv.
-# A run that is not found is listed as missing.
-#
-# Top-1% columns (R2.1c), on the `drop_top1pct` rows only, from the seed 1 fitted IGRs of the main run:
-# - the cutoff (the dataset's 99th percentile of IGR length, linear interpolation: the `drop_top1pct` cutoff) and the
-#   % of all intergenic bp held by IGRs above it;
-# - for class c ∈ {convergent, divergent, opposite}, the **share of the excess length from the top 1%**
-#   = 1 − E_c(without top 1%) / E_c(all), with E_c = ΣL_c − n_c × mean(L_same): the bp beyond what the same number of
-#   same-polarity IGRs would take. 0: no IGR of c in the top 1%. Negative: E_c grows once the top 1% is removed.
-#   `-`: c has no excess to begin with.
+# Robustness refits
 
 # %%
 import polars as pl

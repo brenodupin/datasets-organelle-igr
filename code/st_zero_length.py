@@ -1,9 +1,5 @@
 # %% [markdown]
-# # Zero-length IGRs (R2.2)
-#
-# Abutting gene pairs (IGR length 0) per dataset and polarity class, among all extracted IGRs (`all extracted`) and within
-# the seed 1 genomes (`seed1`). They are excluded from the main models and floored at 1 bp in the `floor_1bp` refit.
-# Overlapping genes produce no IGR at all (TIGRE merges them before extraction) and are not counted here.
+# Zero-length IGRs
 
 # %%
 import polars as pl

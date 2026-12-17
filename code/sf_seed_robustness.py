@@ -1,5 +1,5 @@
 # %% [markdown]
-# # Seed robustness: one genome per genus vs all genomes, and seeds 1-5 (R2.7)
+# Seed robustness: one genome per genus vs all genomes, and seeds 1-5
 #
 # Draws the two robustness checks of the genus filter from the outputs of
 # `brms_draws/04_compile_polarity_sensitivity.ipynb` (which does the analysis; run it first):

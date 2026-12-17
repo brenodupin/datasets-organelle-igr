@@ -1,12 +1,5 @@
 # %% [markdown]
-# # Table 1: dataset composition and raw IGR length (main text; R2.3, Minor 6)
-#
-# Per dataset, seed 1 (one genome per genus, the data of every model): genomes, IGRs, median genome size,
-# ICC_taxon of the Figure 2 ("both") model, and the median (IQR) length in bp of same-polarity, convergent
-# and divergent IGRs, and the divergent/convergent length ratio of the Figure 2 ("both") model with its 95% CrI and
-# P(divergent > convergent) (R1.3). All from the fitted IGRs (`<g>/brms_type_length/brms_input.tsv`),
-# `<g>/brms_type_length/brms_sigma_icc_row.tsv` and `<g>/brms_type_length/brms_contrast_row.tsv` (`both` row).
-# Fuller version with all genomes: `st_dataset_overview`.
+# Table 1: dataset composition and raw IGR length
 
 # %%
 import polars as pl

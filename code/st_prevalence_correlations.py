@@ -1,16 +1,5 @@
 # %% [markdown]
-# # Opposite-polarity prevalence vs genome size and intergenic fraction (R1.4)
-#
-# Per genome with ≥ `st.MIN_PAIRS` fitted IGRs: opposite-polarity prevalence, count-based (convergent + divergent IGRs /
-# all IGRs; the Figure 3 metric) and length-based (their share of intergenic bp), correlated with genome size and with
-# intergenic fraction (fitted IGR bp / genome length). Spearman ρ and Kendall τ-b with percentile 95% bootstrap CIs
-# (genomes resampled; same function, seed and replicates as Figure 3, so the count-based ρ match it exactly).
-#
-# Caveat: length-based prevalence shares its denominator (total intergenic bp) with the intergenic fraction, so part of that
-# correlation is built in (part-whole). The count-based metric is the one in Figure 3.
-#
-# Writes `st_prevalence_correlations.tsv` (correlations) and `st_prevalence_correlations_shares.tsv`
-# (per dataset: median count and length prevalence, and % of genomes where the length share exceeds the count share).
+# Opposite-polarity prevalence vs genome size and intergenic fraction
 
 # %%
 import numpy as np

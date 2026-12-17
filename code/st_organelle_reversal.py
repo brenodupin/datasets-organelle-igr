@@ -1,27 +1,5 @@
 # %% [markdown]
-# # Plastid vs mitochondrial divergent/convergent reversal (R2.8)
-#
-# **Main test: the combined interaction model in `brms_combined/`** (mitochondrial and plastid IGRs of plants,
-# protists and green algae in one fit, `log10_igr_len ~ polarity × organelle × lineage + flank + flanking_types`,
-# one phylogenetic effect per organelle correlated across them; plastids = `ir_dedup` data). Its R script writes
-# `brms_combined_row.tsv` (one row per group) and `brms_combined_reversal.tsv` (one row per lineage, plus two averages).
-#
-# Per lineage, div/conv = 10^(div − conv) on the log10 scale, and the reversal R = (div − conv)_plastid − (div − conv)_mito,
-# shown as the ratio of ratios 10^R = (div/conv in plastids) / (div/conv in mitochondria).
-# P(flip) = P(div < conv in mitochondria **and** div > conv in plastids). Averages: lineages weighted equally, or by
-# their number of taxa (weights in the table).
-#
-# **Bridge columns:** the same ratio of ratios from the separate per-dataset fits of the Figure 2 ("both") model
-# (`st_organelle_contrasts.R`: draws of independent fits, randomly paired). `seed1`: plastids from
-# `brms_type_length/`; `ir_dedup`: plastids from `brms_refits/ir_dedup/` (the data of the combined model). The
-# equal-weight average matches the separate fits' "pooled: paired lineages only" contrast; the taxa-weighted one has
-# no separate-fit counterpart. That script reads every fit (slow), so by default the notebook reads its raw outputs
-# from a previous run in `code/tables/` (`RUN_R = True` to rerun).
-#
-# Posterior probabilities of 0 or 1 are shown as bounds set by the number of draws (e.g. >0.9998 for 4000 draws).
-#
-# Outputs: `st_organelle_reversal` (per lineage) and `st_organelle_reversal_groups` (the six groups of the combined
-# model: folds vs same, div/conv, predicted bp at the reference flanking type, residual SD, phylogenetic H²).
+# Plastid vs mitochondrial divergent/convergent reversal
 
 # %%
 import re

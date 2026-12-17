@@ -1,13 +1,5 @@
 # %% [markdown]
-# # Posterior predictive checks (Minor 5)
-#
-# Observed vs posterior-predictive log10 IGR length, per polarity class, for the Figure 2 ("both") model
-# and the distributional sigma model (`sigma ~ polarity_3bin`), side by side.
-# Reads the raw draws written by `scripts/04_brms_ppc.sh` (`<g>/brms_ppc/`): a stratified sample of IGRs
-# (`ppc_rows.tsv`) and the simulated log10 lengths of each draw (`ppc_yrep_*.tsv.gz`, one column per draw).
-#
-# Each panel: observed density (line) and the 95% pointwise band of the simulated densities, per class.
-# Densities are histograms on a shared grid, lightly smoothed with a Gaussian kernel.
+# Posterior predictive checks
 
 # %%
 import matplotlib.pyplot as plt
