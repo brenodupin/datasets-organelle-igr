@@ -17,6 +17,7 @@ taxonomy/*
 brms_draws/*/
 brms_draws_*.tar.zst
 *.tar.zst
+*.tar.gz
 *.tar.zst.md5
 
 brms_combined/*
