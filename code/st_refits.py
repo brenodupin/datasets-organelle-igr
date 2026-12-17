@@ -7,6 +7,14 @@
 # - Folds: `brms_type_length_row.tsv`, `both` row; div/conv: `brms_contrast_row.tsv`, `both` row.
 # - `gene_gene_only` was fitted with the polarity model only (`brms_polarity_row.tsv`), which has no div/conv.
 # A run that is not found is listed as missing.
+#
+# Top-1% columns (R2.1c), on the `drop_top1pct` rows only, from the seed 1 fitted IGRs of the main run:
+# - the cutoff (the dataset's 99th percentile of IGR length, linear interpolation: the `drop_top1pct` cutoff) and the
+#   % of all intergenic bp held by IGRs above it;
+# - for class c ∈ {convergent, divergent, opposite}, the **share of the excess length from the top 1%**
+#   = 1 − E_c(without top 1%) / E_c(all), with E_c = ΣL_c − n_c × mean(L_same): the bp beyond what the same number of
+#   same-polarity IGRs would take. 0: no IGR of c in the top 1%. Negative: E_c grows once the top 1% is removed.
+#   `-`: c has no excess to begin with.
 
 # %%
 import polars as pl
@@ -24,11 +32,44 @@ RUNS = {
     "ir_dedup": "Plastid IR IGRs counted once",
 }
 POLARITY_ONLY = {"gene_gene_only"}
+TOP_RUN = "drop_top1pct"
+TOP_QUANTILE = 0.99
 ##################
 
 
 def run_folder(g, run):
     return st.BASE / g / ("brms_type_length" if run == "main" else f"brms_refits/{run}")
+
+
+def excess(df, cls):
+    """E_c = sum of L_c - n_c * mean(L_same); cls = conv, div or opposite."""
+    test = (
+        pl.col("polarity_3bin") != "same"
+        if cls == "opposite"
+        else pl.col("polarity_3bin") == cls
+    )
+    mean_same = df.filter(pl.col("polarity_3bin") == "same")["igr_len"].mean()
+    sub = df.filter(test)
+    return sub["igr_len"].sum() - sub.height * mean_same
+
+
+def top1_columns(g):
+    """Top-1% columns of one dataset, and the number of IGRs left without the top 1%."""
+    df = st.load_input(g, "seed1")
+    cut = df["igr_len"].quantile(TOP_QUANTILE, interpolation="linear")
+    top = df.filter(pl.col("igr_len") > cut)
+    rest = df.filter(pl.col("igr_len") <= cut)
+    out = {
+        "Top-1% cutoff (bp)": round(cut, 1),
+        "Intergenic bp in top 1% (%)": round(
+            100 * top["igr_len"].sum() / df["igr_len"].sum(), 1
+        ),
+    }
+    for cls in ("conv", "div", "opposite"):
+        e_all, e_rest = excess(df, cls), excess(rest, cls)
+        sh = None if e_all <= 0 else 1 - e_rest / e_all
+        out[f"{st.CLASS_NAMES[cls]}: share of excess from top 1%"] = st.fmt_num(sh, 3)
+    return out, rest.height
 
 
 # %%
@@ -52,6 +93,14 @@ for g in st.GROUPS:
             if inp.exists()
             else None
         )
+        top_cols = {}
+        if run == TOP_RUN:
+            top_cols, n_rest = top1_columns(g)
+            if n_rest != r["N_regions"]:
+                print(
+                    f"WARNING {g}: {n_rest} IGRs at or below the top-1% cutoff, "
+                    f"but the {TOP_RUN} refit has {r['N_regions']}"
+                )
         rows.append(
             {
                 "Dataset": st.long_label(g),
@@ -76,6 +125,7 @@ for g in st.GROUPS:
                     )
                 ),
             }
+            | top_cols
         )
 
 print(f"missing runs ({len(missing)}): {missing if missing else 'none'}")
