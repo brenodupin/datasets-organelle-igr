@@ -7,7 +7,8 @@ import _style as st
 
 # %%
 #### SETTINGS ####
-SCOPE = "seed1"  # "seed1": one genome per genus (main figure) | "unfiltered": all genomes (SI)
+# SCOPE env variable (default seed1): "seed1": one genome per genus (main figure) | "unfiltered": all genomes (SI)
+SCOPE = st.get_scope("seed 1")
 ##################
 
 # seed1: the full ("both") model, polarity + flank length + flanking-gene type (Table S2, "both" row).

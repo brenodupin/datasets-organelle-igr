@@ -3,8 +3,10 @@
 #
 # Per dataset, seed 1 (one genome per genus, the data of every model): genomes, IGRs, median genome size,
 # ICC_taxon of the Figure 2 ("both") model, and the median (IQR) length in bp of same-polarity, convergent
-# and divergent IGRs. All from the fitted IGRs (`<g>/brms_type_length/brms_input.tsv`) and
-# `<g>/brms_type_length/brms_sigma_icc_row.tsv`. Fuller version with all genomes: `st_dataset_overview`.
+# and divergent IGRs, and the divergent/convergent length ratio of the Figure 2 ("both") model with its 95% CrI and
+# P(divergent > convergent) (R1.3). All from the fitted IGRs (`<g>/brms_type_length/brms_input.tsv`),
+# `<g>/brms_type_length/brms_sigma_icc_row.tsv` and `<g>/brms_type_length/brms_contrast_row.tsv` (`both` row).
+# Fuller version with all genomes: `st_dataset_overview`.
 
 # %%
 import polars as pl
@@ -18,10 +20,14 @@ for g in st.GROUPS:
     icc = st.read_row(st.run_dir(g, "seed1") / "brms_sigma_icc_row.tsv")
     if icc is None:
         raise FileNotFoundError(f"{g}: brms_sigma_icc_row.tsv not found")
-    if icc["N_regions"] != df.height:
-        raise ValueError(
-            f"{g}: ICC row has {icc['N_regions']:,} IGRs, brms_input.tsv {df.height:,}"
-        )
+    con = st.read_row(st.run_dir(g, "seed1") / "brms_contrast_row.tsv", model="both")
+    if con is None:
+        raise FileNotFoundError(f"{g}: brms_contrast_row.tsv (both) not found")
+    for name, r in (("ICC", icc), ("contrast", con)):
+        if r["N_regions"] != df.height:
+            raise ValueError(
+                f"{g}: {name} row has {r['N_regions']:,} IGRs, brms_input.tsv {df.height:,}"
+            )
 
     row = {
         "Dataset": st.long_label(g),
@@ -40,6 +46,10 @@ for g in st.GROUPS:
             x.quantile(0.75, interpolation="linear"),
             digits=0,
         )
+    row["Divergent/convergent ratio (95% CrI)"] = st.fmt_ci(
+        con["ratio_div_over_conv"], con["ratio_lo"], con["ratio_hi"]
+    )
+    row["P(divergent > convergent)"] = st.fmt_p(con["P_div_gt_conv"])
     rows.append(row)
 
 table1 = pl.DataFrame(rows)

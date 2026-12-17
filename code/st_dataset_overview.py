@@ -11,7 +11,7 @@
 # - Median (IQR) IGR length in bp per class.
 # - Within-genome Δ (opposite − same): Δlog10 = median log10(L_opp) − median log10(L_same); Δbp = median L_opp − median L_same.
 #   Median (IQR) over genomes, and % of genomes with Δ > 0.
-# - Mann–Whitney probability, per genome: P(an opposite-polarity IGR is longer than a same-polarity IGR), ties counted
+# - Mann-Whitney probability, per genome: P(an opposite-polarity IGR is longer than a same-polarity IGR), ties counted
 #   as ½ (the normalised U statistic, 0.5 = no difference). Median (IQR) over genomes and % of genomes > 0.5;
 #   also for convergent and divergent IGRs separately. Defined for every fitted genome (each has ≥ 1 IGR per class).
 #

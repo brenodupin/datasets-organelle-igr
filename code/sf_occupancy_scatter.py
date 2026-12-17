@@ -14,7 +14,8 @@ import _style as st
 
 # %%
 #### SETTINGS ####
-SCOPE = "seed1"  # "seed1": one genome per genus | "unfiltered": all genomes
+# SCOPE env variable (default seed1): "seed1": one genome per genus | "unfiltered": all genomes
+SCOPE = st.get_scope("seed 1")
 ##################
 
 print(f"Scope: {SCOPE} ({st.SCOPES[SCOPE]}/brms_input.tsv)")

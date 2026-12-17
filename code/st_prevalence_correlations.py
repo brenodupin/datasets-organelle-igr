@@ -7,7 +7,7 @@
 # (genomes resampled; same function, seed and replicates as Figure 3, so the count-based ρ match it exactly).
 #
 # Caveat: length-based prevalence shares its denominator (total intergenic bp) with the intergenic fraction, so part of that
-# correlation is built in (part–whole). The count-based metric is the one in Figure 3.
+# correlation is built in (part-whole). The count-based metric is the one in Figure 3.
 #
 # Writes `st_prevalence_correlations.tsv` (correlations) and `st_prevalence_correlations_shares.tsv`
 # (per dataset: median count and length prevalence, and % of genomes where the length share exceeds the count share).
@@ -21,7 +21,8 @@ import _style as st
 
 # %%
 #### SETTINGS ####
-SCOPE = "seed1"  # "seed1": one genome per genus | "unfiltered": all genomes
+# SCOPE env variable (default seed1): "seed1": one genome per genus | "unfiltered": all genomes
+SCOPE = st.get_scope("seed 1")
 ##################
 SUFFIX = "" if SCOPE == "seed1" else f"_{SCOPE}"
 PREVALENCE = {"prev_count": "count-based", "prev_length": "length-based"}

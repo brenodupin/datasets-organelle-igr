@@ -6,6 +6,7 @@ brms_input.tsv:
   unfiltered = all genomes (supplementary versions): brms_polarity_sensitivity_unfiltered/
 """
 
+import os
 from pathlib import Path
 
 import numpy as np
@@ -53,6 +54,17 @@ SCOPES = {
     "seed1": "brms_type_length",
     "unfiltered": "brms_polarity_sensitivity_unfiltered",
 }
+
+
+def get_scope(default="seed1"):
+    """Scope from the SCOPE environment variable (e.g. `SCOPE=unfiltered python code/figure1.py`), else default."""
+    scope = os.environ.get("SCOPE", default)
+    if scope not in SCOPES:
+        raise ValueError(f"SCOPE must be one of {list(SCOPES)}, got {scope!r}")
+    print(f"SCOPE = {scope}")
+    return scope
+
+
 FIG_SUFFIX = {"seed1": "", "unfiltered": "_unfiltered"}
 
 POLARITY_2BIN = {"same": "same", "conv": "opposite", "div": "opposite"}
@@ -281,10 +293,10 @@ def fmt_ci(est, lo, hi, digits=2):
 
 
 def fmt_iqr(med, q1, q3, digits=0):
-    """'median (q1–q3)'."""
+    """'median (q1-q3)'."""
     if med is None:
         return None
-    return f"{med:.{digits}f} ({q1:.{digits}f}–{q3:.{digits}f})"
+    return f"{med:.{digits}f} ({q1:.{digits}f}-{q3:.{digits}f})"
 
 
 def fmt_p(p):
