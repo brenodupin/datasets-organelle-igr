@@ -44,4 +44,4 @@ for g in st.GROUPS:
 
 table1 = pl.DataFrame(rows)
 st.save_table(table1, "table1")
-display(table1)
+st.show(table1)

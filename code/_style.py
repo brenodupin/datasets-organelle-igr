@@ -302,3 +302,14 @@ def save_table(df, name):
     path = CODE_DIR / f"{name}.tsv"
     df.write_csv(path, separator="\t", null_value="-")
     print(f"Saved table to: {path} ({df.height} rows)")
+
+def show(obj):
+    """Render obj in Jupyter; do nothing when run as a plain script."""
+    try:
+        from IPython import get_ipython
+    except ImportError:
+        return
+    if get_ipython() is not None:
+        from IPython.display import display
+
+        display(obj)

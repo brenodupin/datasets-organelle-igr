@@ -3,7 +3,8 @@
 #
 # One row per dataset × scope:
 # - `all extracted`: every genome in `<g>.tsv` (after upstream QC) and every IGR TIGRE extracted (counts only;
-#   the class counts exclude terminal and unknown-strand IGRs).
+#   the class counts exclude terminal and unknown-strand IGRs, which have their own columns). This row also gives the
+#   genome records removed by upstream QC (`QC_ANS_removed.tsv`). Zero-length IGRs: `st_zero_length`.
 # - `seed1` (one genome per genus, the data of every model) and `unfiltered` (all genomes): the fitted IGRs.
 #
 # Statistics (fitted IGRs only):
@@ -23,6 +24,13 @@ import _style as st
 
 # %%
 SCOPES = ["seed1", "unfiltered"]
+EXTRA_ALL = {
+    "Terminal IGRs (linear records)": "terminal",
+    "Unknown-strand IGRs": "unknown_strand",
+}
+qc_removed = pl.read_csv(
+    st.CODE_DIR / "QC_ANS_removed.tsv", separator="\t", schema_overrides={"AN": pl.Utf8}
+)
 
 
 def per_genome_delta(df):
@@ -133,6 +141,11 @@ for g in st.GROUPS:
     }
     for c in st.CLASSES:
         row[f"{st.CLASS_NAMES[c]} IGRs"] = summ.filter(pl.col("pclass") == c).height
+    for col, c in EXTRA_ALL.items():
+        row[col] = summ.filter(pl.col("pclass") == c).height
+    row["Genomes removed by upstream QC"] = qc_removed.filter(
+        pl.col("Groups") == g
+    ).height
     rows.append(row)
 
     for s in SCOPES:
@@ -155,8 +168,10 @@ overall_all = {
     "Taxa": len(taxa_all["all extracted"]),
     "IGRs": sum(r["IGRs"] for r in rows if r["Scope"] == "all extracted"),
 }
-for c in st.CLASSES:
-    k = f"{st.CLASS_NAMES[c]} IGRs"
+for k in [f"{st.CLASS_NAMES[c]} IGRs" for c in st.CLASSES] + [
+    *EXTRA_ALL,
+    "Genomes removed by upstream QC",
+]:
     overall_all[k] = sum(
         r[k]
         for r in rows
@@ -178,4 +193,4 @@ overview = (
     .drop("_d", "_s")
 )
 st.save_table(overview, "st_dataset_overview")
-display(overview.filter(pl.col("Scope") == "seed1"))
+st.show(overview.filter(pl.col("Scope") == "seed1"))

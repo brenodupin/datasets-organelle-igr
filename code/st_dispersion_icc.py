@@ -64,4 +64,4 @@ for g in st.GROUPS:
 
 dispersion_icc = pl.DataFrame(rows)
 st.save_table(dispersion_icc, "st_dispersion_icc")
-display(dispersion_icc)
+st.show(dispersion_icc)

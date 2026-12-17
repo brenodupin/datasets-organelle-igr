@@ -52,7 +52,7 @@ print(f"missing runs ({len(missing)}): {missing if missing else 'none'}")
 flagged = metrics.filter(pl.col("flagged_run")).select("group", "run", "model").unique()
 if flagged.height:
     print("runs with sampler flags (see 04 notebook, section 2):")
-    display(flagged)
+    st.show(flagged)
 
 LOOK = {
     (r["group"], r["run"], r["model"], r["metric"]): (r["est"], r["lo"], r["hi"])

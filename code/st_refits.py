@@ -81,4 +81,4 @@ for g in st.GROUPS:
 print(f"missing runs ({len(missing)}): {missing if missing else 'none'}")
 refits = pl.DataFrame(rows, infer_schema_length=None)
 st.save_table(refits, "st_refits")
-display(refits)
+st.show(refits)

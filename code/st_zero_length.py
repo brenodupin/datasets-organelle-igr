@@ -29,4 +29,4 @@ for scope in ("all extracted", "seed1"):
 
 zero_length = pl.DataFrame(rows)
 st.save_table(zero_length, "st_zero_length")
-display(zero_length)
+st.show(zero_length)

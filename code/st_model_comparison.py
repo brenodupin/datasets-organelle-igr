@@ -100,4 +100,4 @@ for g in st.GROUPS:
 
 model_comparison = pl.DataFrame(rows, infer_schema_length=None)
 st.save_table(model_comparison, "st_model_comparison")
-display(model_comparison)
+st.show(model_comparison)

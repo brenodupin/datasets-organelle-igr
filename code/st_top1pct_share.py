@@ -71,4 +71,4 @@ for s in SCOPES:
 
 top1 = pl.DataFrame(rows, infer_schema_length=None)
 st.save_table(top1, "st_top1pct_share")
-display(top1.filter(pl.col("Scope") == "seed1"))
+st.show(top1.filter(pl.col("Scope") == "seed1"))

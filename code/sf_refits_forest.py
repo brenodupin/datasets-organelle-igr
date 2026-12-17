@@ -83,7 +83,7 @@ status = forest.pivot(
     index="group", on="run", values="N_regions", aggregate_function="first"
 ).select(["group"] + [r for r in RUNS if r in forest["run"].unique()])
 print("IGRs fitted per run (blank = not found):")
-display(status)
+st.show(status)
 
 # %%
 n_runs = len(RUNS)

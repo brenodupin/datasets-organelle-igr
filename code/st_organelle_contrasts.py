@@ -92,7 +92,7 @@ for r in per_ds.iter_rows(named=True):
             )
         )
 chk = pl.DataFrame(chk)
-display(chk)
+st.show(chk)
 if chk.height and (chk["pct_diff"].abs() > 1).any():
     print(
         "WARNING: some per-dataset div/conv medians differ from brms_contrast_row.tsv by > 1%"
@@ -114,4 +114,4 @@ table = pl.DataFrame(
     ]
 )
 st.save_table(table, "st_organelle_contrasts")
-display(table)
+st.show(table)
