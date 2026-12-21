@@ -18,7 +18,7 @@ tnow() {
 # check if tigre command is available
 if ! command -v tigre &> /dev/null; then
     echo "tigre command could not be found. Please install tigre and ensure it is in your PATH."
-    echo 'Installation using pip: pip install "tigre[all]"'
+    echo 'Installation using pip: pip install "tigre[all]==3.0.0"'
     exit 1
 fi
 

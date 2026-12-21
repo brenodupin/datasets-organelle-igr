@@ -74,7 +74,7 @@ Python ([3.12+](https://www.python.org/downloads)) is required for all stages, w
 
 Python packages:
 ```bash
-pip install "tigre[all]" polars
+pip install "tigre[all]==3.0.0" polars
 ```
 
 **2. Bayesian analysis** (`02_prepare_brms.ipynb` + `03_run_brms.sh`):
