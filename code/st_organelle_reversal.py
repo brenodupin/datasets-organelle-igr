@@ -212,9 +212,13 @@ for r in rev.iter_rows(named=True):
             r["reversal_ratio"], r["reversal_ratio_lo"], r["reversal_ratio_hi"]
         ),
         "P(ratio > 1)": fmt_p_draws(r["P_reversal_gt_0"], n),
-        "P(flip)": fmt_p_draws(r["P_flip"], n),
-        "Separate fits, seed 1 (95% CrI)": bridge("seed1", BRIDGE.get(key)),
-        "Separate fits, ir_dedup (95% CrI)": bridge("ir_dedup", BRIDGE.get(key)),
+        "P(div < conv in mitochondria and div > conv in plastids)": fmt_p_draws(
+            r["P_flip"], n
+        ),
+        "Separate fits, main analysis (95% CrI)": bridge("seed1", BRIDGE.get(key)),
+        "Separate fits, inverted repeat counted once (95% CrI)": bridge(
+            "ir_dedup", BRIDGE.get(key)
+        ),
         "Lineage weights": r["weights"],
     }
     for org, col in (("mit", "Mitochondria"), ("plt", "Plastids")):

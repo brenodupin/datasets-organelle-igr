@@ -32,9 +32,9 @@ fungi_mit	JQ236859.1	Magnusiomyces magnusii
 fungi_mit	MT421954.1	Metschnikowia torresii
 fungi_mit	HQ616673.1	Ogataea polymorpha
 fungi_mit	MH319479.1	Lactifluus piperatus
-fungi_mt	NC_018046.1	Candida albicans
-fungi_mt	NC_027264.1	Saccharomyces cerevisiae
-fungi_mt	NC_031515.1	Saccharomyces pastorianus
+fungi_mit	NC_018046.1	Candida albicans
+fungi_mit	NC_027264.1	Saccharomyces cerevisiae
+fungi_mit	NC_031515.1	Saccharomyces pastorianus
 green_algae_mit	NW_014013625.1	Monoraphidium neglectum
 green_algae_mit	KT259054.1	Sphaeropleales sp. YC001
 green_algae_mit	MN662311.1	prasinophyte sp. MBIC10622

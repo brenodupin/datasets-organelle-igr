@@ -3,9 +3,10 @@
 #
 # **Inputs** (`<g>` = each of the 8 datasets, e.g. `plants_plt/`)
 # - `<g>/brms_type_length/`: main run (`scripts/02_prepare_brms`, `scripts/03_run_brms.sh`)
+# - `<g>/brms_polarity/`: polarity-only model on the main data (`scripts/03_run_brms.sh`)
 # - `<g>/brms_refits/<run>/`: refits (`scripts/02a_refits`, `scripts/03a_refits.sh`)
 # - from each run folder: `brms_type_length_row.tsv` and `brms_contrast_row.tsv` (`both` rows),
-#   `brms_polarity_row.tsv` (`gene_gene_only`), `brms_input.tsv` (genome counts)
+#   `brms_polarity_row.tsv` (polarity-only models), `brms_input.tsv` (genome counts)
 # - `<g>/brms_type_length/brms_input.tsv`: top-1% columns
 #
 # **Outputs** (`code/`)
@@ -19,21 +20,24 @@ import _style as st
 # %%
 #### SETTINGS ####
 RUNS = {
-    "main": "Main (seed 1)",
+    "main": "Main analysis",
     "drop_longest": "Longest IGR per genome removed",
-    "drop_top1pct": "Top 1% of IGRs removed",
-    "gene_gene_only": "Gene-gene pairs only (polarity-only model)",
-    "floor_1bp": "Zero-length IGRs floored at 1 bp",
-    "ir_dedup": "Plastid IR IGRs counted once",
+    "drop_top1pct": "Longest 1% of IGRs removed",
+    "floor_1bp": "Zero-length IGRs (abutting genes) set to 1 bp",
+    "ir_dedup": "Inverted repeat counted once (plastids)",
+    "main_polarity": "Main analysis, polarity-only model",
+    "gene_gene_only": "Gene–gene pairs only, polarity-only model",
 }
-POLARITY_ONLY = {"gene_gene_only"}
+# main_polarity is the like-for-like reference for gene_gene_only
+POLARITY_ONLY = {"main_polarity", "gene_gene_only"}
+FOLDERS = {"main": "brms_type_length", "main_polarity": "brms_polarity"}
 TOP_RUN = "drop_top1pct"
 TOP_QUANTILE = 0.99
 ##################
 
 
 def run_folder(g, run):
-    return st.BASE / g / ("brms_type_length" if run == "main" else f"brms_refits/{run}")
+    return st.BASE / g / FOLDERS.get(run, f"brms_refits/{run}")
 
 
 def excess(df, cls):
@@ -68,7 +72,7 @@ def top1_columns(g):
 
 
 # %%
-rows, missing = [], []
+rows, missing, n_igrs = [], [], {}
 for g in st.GROUPS:
     for run, label in RUNS.items():
         if run == "ir_dedup" and not g.endswith("_plt"):
@@ -83,6 +87,7 @@ for g in st.GROUPS:
         if r is None:
             missing.append((g, run))
             continue
+        n_igrs[g, run] = r["N_regions"]
         genomes = (
             pl.read_csv(inp, separator="\t", columns=["AN"])["AN"].n_unique()
             if inp.exists()
@@ -122,6 +127,11 @@ for g in st.GROUPS:
             }
             | top_cols
         )
+
+for g in st.GROUPS:
+    a, b = n_igrs.get((g, "main")), n_igrs.get((g, "main_polarity"))
+    if None not in (a, b) and a != b:
+        raise ValueError(f"{g}: main has {a:,} IGRs, polarity-only model has {b:,}")
 
 print(f"missing runs ({len(missing)}): {missing if missing else 'none'}")
 refits = pl.DataFrame(rows, infer_schema_length=None)

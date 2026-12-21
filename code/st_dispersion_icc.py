@@ -21,7 +21,7 @@ def direction(lo, hi):
         return "increased"
     if hi < 1.0:
         return "decreased"
-    return "n.s."
+    return "CrI includes 1"
 
 
 rows = []
