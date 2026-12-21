@@ -189,7 +189,7 @@ legend_elements = [
     mpatches.Patch(color=st.COLOR_DIV, label="Divergent"),
     plt.Line2D([0], [0], color="black", alpha=0.5, linewidth=1, label="E = 1"),
 ]
-axB.legend(handles=legend_elements, fontsize=10)
+axB.legend(handles=legend_elements, fontsize=11.5)
 st.organelle_labels(axB, -0.10)
 fig.text(0.125, 0.478, "(b)", fontsize=16, fontweight="bold", va="top")
 

@@ -149,7 +149,7 @@ ax.legend(
     fontsize=11.5,
     loc="upper left",
 )
-st.organelle_labels(ax, -0.13, fontsize=12)
+st.organelle_labels(ax, -0.13)
 
 # %%
 st.save_figure(fig, "figure3", SCOPE)
