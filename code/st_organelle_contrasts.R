@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
-# R2.8 (quick version, called by st_organelle_reversal.py): posterior contrasts of the divergent/convergent ratio between
-# plastid and mitochondrial datasets.
+# Posterior contrasts of the divergent/convergent ratio between plastid and
+# mitochondrial datasets (called by st_organelle_divconv.py).
 #
 # Separate fits are independent, so the posterior of a difference is obtained by
 # subtracting draws taken from each fit (randomly paired, same number of draws).
@@ -8,7 +8,7 @@
 # Usage:
 #   Rscript st_organelle_contrasts.R <manifest.tsv> <out_prefix>
 #
-# manifest.tsv (tab-separated, written by st_organelle_reversal.py):
+# manifest.tsv (tab-separated, written by st_organelle_divconv.py):
 #   model  group  lineage  organelle  rds
 #   model is a variant label (e.g. seed1, ir_dedup); contrasts are built within
 #   each variant. organelle is "mit" or "plt"; rds is a brms fit saved by

@@ -16,7 +16,7 @@ Data and analysis scripts accompanying the manuscript on organelle intergenic re
 │   ├── table1.py                      # Table 1: dataset composition, IGR length and divergent/convergent ratio
 │   ├── sf_*.py                        # Supplementary figures (one notebook per figure)
 │   ├── st_*.py                        # Supplementary tables (one notebook per table)
-│   ├── st_organelle_contrasts.R       # Separate-fit plastid vs mitochondrial contrasts (called by st_organelle_reversal)
+│   ├── st_organelle_contrasts.R       # Separate-fit plastid vs mitochondrial contrasts (called by st_organelle_divconv)
 │   ├── st_polarity_contrasts.R        # Divergent/convergent ratio of the polarity-only fits (run before st_refits)
 │   └── QC_ANS_removed.tsv             # List of ANs removed after quality control
 │
@@ -102,7 +102,7 @@ This notebook queries NCBI, so it expects `ENTREZ_EMAIL` and `ENTREZ_API_KEY` in
 ```bash
 pip install polars numpy matplotlib scipy jupytext
 ```
-`st_organelle_reversal.py` only needs R (with `brms`) if you rerun the separate-fit contrasts (`RUN_R = True`).
+`st_organelle_divconv.py` only needs R (with `brms`) if you rerun the separate-fit contrasts (`RUN_R = True`).
 
 ## Reproducing the Analysis
 
@@ -215,7 +215,7 @@ One model for the mitochondrial (seed 1) and plastid (`ir_dedup`) IGRs of plants
 1. `prepare_combined.ipynb` builds `brms_input.tsv` and the pruned tree in `brms_combined/`.
 2. `run_combined.sh` fits it (a Slurm job). It runs `brms_combined_custom_stan.R`, which is the same model as `brms_combined.R` but replaces brms's phylogenetic-effect code with an equivalent matrix product (each gradient about 14× faster), fitted with `rstan`. `cmdstanr` cannot be used here, as the phylogenetic matrix exceeds its JSON size limit.
 
-It writes `brms_combined.txt` (diagnostics and every estimate), `brms_combined_row.tsv` (one row per group) and `brms_combined_reversal.tsv` (one row per lineage, plus two averages), which `code/st_organelle_reversal.py` reads.
+It writes `brms_combined.txt` (diagnostics and every estimate), `brms_combined_row.tsv` (one row per group) and `brms_combined_reversal.tsv` (one row per lineage, plus two averages), which `code/st_organelle_divconv.py` reads.
 
 ### Data Archives
 
@@ -273,7 +273,7 @@ The notebooks in `code/` make every figure and table from the pipeline outputs. 
 | `st_dispersion_icc.py` | Residual-SD ratios and ICC | `brms_type_length/brms_sigma_icc_row.tsv` |
 | `st_refits.py` | Robustness refits, incl. top-1% share | `brms_type_length/`, `brms_refits/<run>/` |
 | `st_prevalence_correlations.py` | Prevalence vs genome size and intergenic fraction | `brms_type_length/brms_input.tsv` |
-| `st_organelle_reversal.py` | Plastid vs mitochondrial reversal | `brms_combined/` outputs, `code/tables/` (separate-fit contrasts) |
+| `st_organelle_divconv.py` | Plastid vs mitochondrial divergent/convergent ratio | `brms_combined/` outputs, `code/tables/` (separate-fit contrasts) |
 | `sf_occupancy_scatter.py` | Count share vs bp share per genome | `brms_type_length/brms_input.tsv` |
 | `sf_refits_forest.py` | Refits forest plot | `brms_type_length/`, `brms_polarity/`, `brms_refits/<run>/` |
 | `sf_seed_robustness.py` | Seed 1 vs all genomes, seeds 1-5 | `brms_draws/compiled_polarity/metrics_long.tsv` (no per-group input) |
@@ -292,7 +292,7 @@ for f in code/st_*.py code/sf_*.py; do python "$f"; done
 SCOPE=unfiltered python code/figure1.py   # writes figure1_unfiltered.png
 ```
 
-**Separate-fit contrasts.** `st_organelle_reversal.py` reads the outputs of `st_organelle_contrasts.R` from `code/tables/`. To recompute them, set `RUN_R = True` in its settings; this reads every cached "both" fit and is slow.
+**Separate-fit contrasts.** `st_organelle_divconv.py` reads the outputs of `st_organelle_contrasts.R` from `code/tables/`. To recompute them, set `RUN_R = True` in its settings; this reads every cached "both" fit and is slow.
 
 ### Notebooks and Scripts (jupytext)
 

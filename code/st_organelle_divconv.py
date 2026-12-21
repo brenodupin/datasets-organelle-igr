@@ -1,5 +1,5 @@
 # %% [markdown]
-# # Plastid vs mitochondrial divergent/convergent reversal
+# # Plastid vs mitochondrial divergent/convergent ratio
 #
 # **Inputs** (`<g>` = each of the 8 datasets, e.g. `plants_plt/`)
 # - `brms_combined/brms_combined_row.tsv`, `brms_combined_reversal.tsv`, `brms_combined.txt`:
@@ -10,8 +10,8 @@
 #   (`scripts/03_run_brms.sh`, `scripts/03a_refits.sh`): check only
 #
 # **Outputs** (`code/`)
-# - `st_organelle_reversal.tsv`: per lineage
-# - `st_organelle_reversal_groups.tsv`: the six groups of the combined model
+# - `st_organelle_divconv.tsv`: per lineage
+# - `st_organelle_divconv_groups.tsv`: the six groups of the combined model
 #
 # **Slow:** `RUN_R = True` reruns `st_organelle_contrasts.R`, which reads every
 # `brms_model_cache_both.rds` in `<g>/brms_type_length/` and `<plastid g>/brms_refits/ir_dedup/`.
@@ -75,7 +75,7 @@ def ci10(est, lo, hi):
 
 
 # %% [markdown]
-# ## Combined model: diagnostics and per-lineage reversal
+# ## Combined model: diagnostics and per-lineage contrast
 
 # %%
 groups = pl.read_csv(
@@ -227,14 +227,14 @@ for r in rev.iter_rows(named=True):
     rows.append(row)
 
 order = {label: i for i, label in enumerate(LINEAGES.values())}
-reversal = (
+divconv = (
     pl.DataFrame(rows, infer_schema_length=None)
     .with_columns(pl.col("Lineage").replace_strict(order, default=99).alias("_o"))
     .sort("_o")
     .drop("_o")
 )
-st.save_table(reversal, "st_organelle_reversal")
-st.show(reversal)
+st.save_table(divconv, "st_organelle_divconv")
+st.show(divconv)
 
 # %% [markdown]
 # ## Table: the six groups of the combined model
@@ -279,6 +279,6 @@ for r in groups.iter_rows(named=True):
             ),
         }
     )
-reversal_groups = pl.DataFrame(group_rows, infer_schema_length=None)
-st.save_table(reversal_groups, "st_organelle_reversal_groups")
-st.show(reversal_groups)
+divconv_groups = pl.DataFrame(group_rows, infer_schema_length=None)
+st.save_table(divconv_groups, "st_organelle_divconv_groups")
+st.show(divconv_groups)
