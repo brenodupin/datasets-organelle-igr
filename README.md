@@ -275,7 +275,7 @@ The notebooks in `code/` make every figure and table from the pipeline outputs. 
 | `st_prevalence_correlations.py` | Prevalence vs genome size and intergenic fraction | `brms_type_length/brms_input.tsv` |
 | `st_organelle_reversal.py` | Plastid vs mitochondrial reversal | `brms_combined/` outputs, `code/tables/` (separate-fit contrasts) |
 | `sf_occupancy_scatter.py` | Count share vs bp share per genome | `brms_type_length/brms_input.tsv` |
-| `sf_refits_forest.py` | Refits forest plot | `brms_type_length/`, `brms_refits/<run>/` |
+| `sf_refits_forest.py` | Refits forest plot | `brms_type_length/`, `brms_polarity/`, `brms_refits/<run>/` |
 | `sf_seed_robustness.py` | Seed 1 vs all genomes, seeds 1-5 | `brms_draws/compiled_polarity/metrics_long.tsv` (no per-group input) |
 | `sf_ppc.py` | Posterior predictive checks | `brms_ppc/` |
 

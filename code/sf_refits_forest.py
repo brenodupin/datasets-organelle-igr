@@ -5,8 +5,9 @@
 # - `<g>/brms_type_length/`: main run (`scripts/02_prepare_brms`, `scripts/03_run_brms.sh`)
 # - `<g>/brms_refits/<run>/`: refits (`scripts/02a_refits`, `scripts/03a_refits.sh`)
 # - from each run folder: `brms_type_length_row.tsv` and `brms_contrast_row.tsv` (`both` rows),
-#   `brms_polarity_row.tsv` (`gene_gene_only`)
-# - `<g>/brms_polarity/brms_polarity_row.tsv`: polarity-only model on the main data (reference tick)
+#   `brms_polarity_row.tsv` and `brms_polarity_contrast_row.tsv` (`gene_gene_only`)
+# - `<g>/brms_polarity/`: the same two files for the polarity-only model on the main data (reference tick)
+# - `brms_polarity_contrast_row.tsv` comes from `code/st_polarity_contrasts.R`
 #
 # **Outputs** (`code/`)
 # - `sf_refits_forest.png`
@@ -67,12 +68,19 @@ for g in st.GROUPS:
         d = run_folder(g, run)
         if run in POLARITY_ONLY:
             r = read_first(d / "brms_polarity_row.tsv")
-            c = None
+            c = read_first(d / "brms_polarity_contrast_row.tsv")
         else:
             r = read_first(d / "brms_type_length_row.tsv", predictor_type="both")
             c = read_first(d / "brms_contrast_row.tsv", model="both")
         if r is None:
             continue
+        if c is None:
+            print(f"WARNING {g} {run}: no divergent/convergent contrast found")
+        elif c["N_regions"] != r["N_regions"]:
+            raise ValueError(
+                f"{g} {run}: contrast row has {c['N_regions']:,} IGRs, "
+                f"results row has {r['N_regions']:,}"
+            )
         rec = dict(group=g, run=run, N_regions=r["N_regions"])
         for m, key in (("conv/same", "convergent"), ("div/same", "divergent")):
             rec |= {
@@ -114,11 +122,14 @@ for g in st.GROUPS:
         "conv/same": r["fold_convergent_over_same"],
         "div/same": r["fold_divergent_over_same"],
     }
+    c = read_first(st.BASE / g / "brms_polarity" / "brms_polarity_contrast_row.tsv")
+    if c is not None:
+        main_pol[g]["div/conv"] = c["ratio_div_over_conv"]
 
 # %%
 STEP = 0.14  # vertical distance between runs of a dataset
 PAD = 1.12  # x margin (fold) on each side of the data
-TICKS = (0.5, 0.7, 1, 1.5, 2, 3, 4, 6, 8, 12)
+TICKS = (0.3, 0.5, 0.7, 1, 1.5, 2, 3, 4, 6, 8, 12)
 
 # Limits from the data, and panel widths proportional to their log range, so
 # that the same fold difference has the same length in every panel.
