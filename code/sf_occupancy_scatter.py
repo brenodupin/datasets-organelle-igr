@@ -61,12 +61,12 @@ for ax, g in zip(axs, st.GROUPS):
     )
     ax.plot([0, 100], [0, 100], color="black", linestyle="--")
     ax.text(
-        0.03,
         0.97,
+        0.03,
         f"{100 * above.mean():.1f}% above\n(AN={pg.height:,})",
         transform=ax.transAxes,
-        ha="left",
-        va="top",
+        ha="right",
+        va="bottom",
         fontsize=11,
     )
 

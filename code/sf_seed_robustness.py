@@ -9,10 +9,13 @@
 #
 # **Run first:** `brms_draws/04_compile_polarity_sensitivity` (after the seed draws in `brms_draws/`).
 #
-# Panels: (a) seed 1 vs unfiltered (polarity model), seeds 2-5 as grey rings; (b) seeds 1-5, polarity model and
-# full model. Fold scale with 95% CrIs; missing runs are left blank.
+# Per dataset, top to bottom: main model (seeds 1-5), polarity-only model (seeds 1-5), polarity-only model on
+# all genomes. Grey bands: 95% CrI of seed 1 for each model. Missing runs are left blank.
 
 # %%
+import math
+
+import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 import polars as pl
@@ -25,8 +28,12 @@ COMPILED = (
     st.BASE / "brms_draws" / "compiled_polarity"
 )  # output folder of the 04 notebook
 SEEDS = [1, 2, 3, 4, 5]
-METRICS = ["conv/same", "div/same", "div/conv"]
-C_SEED1, C_UNF, C_FULL = "#03045E", "#E69F00", "#009E73"
+METRICS = {
+    "conv/same": "Convergent / same",
+    "div/same": "Divergent / same",
+    "div/conv": "Divergent / convergent",
+}
+C_FULL, C_POL, C_UNF = "black", "#0072B2", "#E69F00"
 ##################
 
 # %%
@@ -37,7 +44,7 @@ if not f.exists():
         f"{f} not found: run brms_draws/04_compile_polarity_sensitivity.ipynb first"
     )
 metrics = pl.read_csv(f, separator="\t", infer_schema_length=None).filter(
-    pl.col("metric").is_in(METRICS)
+    pl.col("metric").is_in(list(METRICS))
 )
 need = {("unfiltered", "polarity"), ("seed_1_main", "polarity")} | {
     (f"seed_{s}", m) for s in SEEDS for m in ("polarity", "full")
@@ -65,149 +72,157 @@ LOOK = {
 }
 
 
+# seed_1_main (main run) and seed_1 (seed-draw run) use the same genomes
+for g in st.GROUPS:
+    for m in METRICS:
+        a, b = (LOOK.get((g, r, "polarity", m)) for r in ("seed_1_main", "seed_1"))
+        if a and b and None not in (a[0], b[0]) and abs(10 ** (a[0] - b[0]) - 1) > 0.02:
+            print(f"WARNING {g} {m}: seed_1_main and seed_1 differ by more than 2%")
+
 # %%
-def draw(ax, y, v, color, marker, filled=True, ms=6, lw=1.6):
-    if v is None or v[0] is None:
-        return
-    ax.hlines(y, 10 ** v[1], 10 ** v[2], color=color, lw=lw, zorder=2)
-    ax.plot(
-        10 ** v[0],
-        y,
-        marker=marker,
-        ms=ms,
-        color=color,
-        mfc=color if filled else "white",
-        mec=color,
-        mew=1.2,
-        ls="none",
-        zorder=3,
+STEP = 0.072  # vertical distance between rows of a dataset
+GAP = 0.05  # extra space between the two models
+PAD = 1.12  # x margin (fold) on each side of the data
+TICKS = (0.5, 0.7, 1, 1.5, 2, 3, 4, 6, 8, 12)
+
+# (run, model, colour, marker, y offset), top to bottom
+ROWS = [(f"seed_{s}", "full", C_FULL, "o", k * STEP) for k, s in enumerate(SEEDS)] + [
+    (f"seed_{s}", "polarity", C_POL, "o", (len(SEEDS) + k) * STEP + GAP)
+    for k, s in enumerate(SEEDS)
+]
+ROWS.append(("unfiltered", "polarity", C_UNF, "s", 2 * len(SEEDS) * STEP + GAP))
+mid = ROWS[-1][-1] / 2
+ROWS = [(*r[:-1], r[-1] - mid) for r in ROWS]
+
+
+def fold(g, run, model, m):
+    """(estimate, lo, hi) on the fold scale, or None."""
+    v = LOOK.get((g, run, model, m))
+    return None if v is None or None in v else tuple(10**x for x in v)
+
+
+# Limits from the data, and panel widths proportional to their log range, so
+# that the same fold difference has the same length in every panel.
+xlims = {}
+for m in METRICS:
+    vals = [v for g in st.GROUPS for r in ROWS if (v := fold(g, r[0], r[1], m))]
+    xlims[m] = (
+        min(1, *(v[1] for v in vals)) / PAD,
+        max(1, *(v[2] for v in vals)) * PAD,
     )
 
+fig, axes = plt.subplots(
+    1,
+    len(METRICS),
+    figsize=(15, 13),
+    dpi=300,
+    sharey=True,
+    gridspec_kw={"width_ratios": [math.log(hi / lo) for lo, hi in xlims.values()]},
+)
 
-def setup(ax, title):
+for ax, (m, title) in zip(axes, METRICS.items()):
     ax.set_xscale("log")
-    ax.axvline(1, color=st.COLOR_GREY, lw=0.8, zorder=0)
-    ax.axhline(st.N_MITO - 0.5, color=st.COLOR_GREY, lw=0.8, ls="--", zorder=0)
-    ax.set_title(title, fontsize=12)
-    ax.grid(axis="x", which="both", alpha=0.2)
+    ax.set_xlim(*xlims[m])
+    for i, g in enumerate(st.GROUPS):
+        if i % 2 == 0:
+            ax.axhspan(i - 0.5, i + 0.5, color="black", alpha=0.04, lw=0, zorder=0)
+        for model in ("full", "polarity"):
+            ref = fold(g, "seed_1", model, m)
+            if ref is None:
+                continue
+            ys = [i + r[-1] for r in ROWS if r[1] == model]
+            y0, y1 = min(ys) - STEP / 2, max(ys) + STEP / 2
+            ax.fill_betweenx(
+                [y0, y1], ref[1], ref[2], color="black", alpha=0.13, lw=0, zorder=1
+            )
+            ax.vlines(ref[0], y0, y1, color="black", lw=0.7, ls=":", zorder=1)
+        for run, model, color, marker, dy in ROWS:
+            v = fold(g, run, model, m)
+            if v is None:
+                continue
+            est, lo, hi = v
+            ax.hlines(i + dy, lo, hi, color=color, lw=1.2, zorder=3)
+            ax.plot(
+                est,
+                i + dy,
+                marker=marker,
+                ms=4.5,
+                mfc="white" if lo <= 1 <= hi else color,
+                mec=color,
+                mew=1.1,
+                ls="none",
+                zorder=4,
+            )
 
-
-def finish(ax):
-    lo, hi = ax.get_xlim()
-    ticks = [t for t in (0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 7, 10) if lo <= t <= hi]
-    ax.xaxis.set_major_locator(mticker.FixedLocator(ticks))
+    ax.axvline(1, color="black", lw=1, alpha=0.5, zorder=1)
+    ax.axhline(st.N_MITO - 0.5, color="gray", lw=1.5, ls="--", alpha=0.6, zorder=1)
+    ax.set_title(title, fontsize=14)
+    ax.xaxis.set_major_locator(
+        mticker.FixedLocator([t for t in TICKS if xlims[m][0] <= t <= xlims[m][1]])
+    )
     ax.xaxis.set_major_formatter(mticker.FuncFormatter(lambda x, _: f"{x:g}"))
-    ax.xaxis.set_minor_formatter(mticker.NullFormatter())
+    ax.xaxis.set_minor_locator(mticker.NullLocator())
+    ax.grid(axis="x", alpha=0.2)
+    ax.tick_params(axis="x", labelsize=13)
+    ax.tick_params(axis="y", length=0)
 
+axes[0].set_yticks(range(len(st.GROUPS)))
+axes[0].set_yticklabels([st.LABELS[g] for g in st.GROUPS], fontsize=13)
+axes[0].set_ylim(len(st.GROUPS) - 0.5, -0.5)
 
-fig, axes = plt.subplots(2, 3, figsize=(15, 11), dpi=300, sharey=True)
-offsets = [(k - (len(SEEDS) - 1) / 2) * 0.05 for k in range(len(SEEDS))]
+handles = [
+    plt.Line2D([], [], color=c, marker=mk, ms=5, lw=1.4, label=lab)
+    for c, mk, lab in (
+        (C_FULL, "o", "Main model, seeds 1\u20135"),
+        (C_POL, "o", "Polarity-only model, seeds 1\u20135"),
+        (C_UNF, "s", "Polarity-only model, all genomes"),
+    )
+]
+handles.append(
+    mpatches.Patch(
+        color="black", alpha=0.13, lw=0, label="Seed 1: 95% CrI (dotted: estimate)"
+    )
+)
+handles.append(
+    plt.Line2D(
+        [], [], color="black", marker="o", ms=5, mfc="white", mew=1.1, ls="none",
+        label="95% CrI includes 1",
+    )
+)  # fmt: skip
 
-for j, m in enumerate(METRICS):
-    # (a) Stage 1
-    ax = axes[0, j]
-    setup(ax, m)
-    for i, g in enumerate(st.GROUPS):
-        for s in SEEDS[1:]:
-            v = LOOK.get((g, f"seed_{s}", "polarity", m))
-            if v is not None and v[0] is not None:
-                ax.plot(
-                    10 ** v[0],
-                    i - 0.15,
-                    "o",
-                    ms=4,
-                    mfc="white",
-                    mec=st.COLOR_GREY,
-                    mew=1,
-                    zorder=2,
-                )
-        draw(ax, i - 0.15, LOOK.get((g, "seed_1_main", "polarity", m)), C_SEED1, "o")
-        draw(ax, i + 0.15, LOOK.get((g, "unfiltered", "polarity", m)), C_UNF, "s")
-    # (b) Stage 2
-    ax = axes[1, j]
-    setup(ax, m)
-    ax.set_xlabel("Fold (95% CrI)", fontsize=12)
-    for i, g in enumerate(st.GROUPS):
-        for model, base, color, marker in (
-            ("polarity", -0.2, C_SEED1, "o"),
-            ("full", 0.2, C_FULL, "s"),
-        ):
-            for k, s in enumerate(SEEDS):
-                draw(
-                    ax,
-                    i + base + offsets[k],
-                    LOOK.get((g, f"seed_{s}", model, m)),
-                    color,
-                    marker,
-                    filled=(s == 1),
-                    ms=4,
-                    lw=1,
-                )
-
-for ax in axes.flat:
-    finish(ax)
-for row in axes:
-    row[0].set_yticks(range(len(st.GROUPS)))
-    row[0].set_yticklabels([st.long_label(g) for g in st.GROUPS], fontsize=11)
-    row[0].set_ylim(len(st.GROUPS) - 0.5, -0.5)
-
-fig.subplots_adjust(
-    left=0.17, right=0.98, top=0.91, bottom=0.06, hspace=0.42, wspace=0.08
+fig.tight_layout(rect=(0.035, 0.085, 1, 1), w_pad=1.5)
+for y, label in (
+    ((st.N_MITO - 1) / 2, "Mitochondria"),
+    ((st.N_MITO + len(st.GROUPS) - 1) / 2, "Plastids"),
+):
+    axes[0].annotate(
+        label,
+        xy=(0, y),
+        xycoords=axes[0].get_yaxis_transform(),
+        xytext=(-105, 0),
+        textcoords="offset points",
+        rotation=90,
+        ha="center",
+        va="center",
+        fontsize=15,
+        fontweight="bold",
+    )
+fig.text(
+    0.54,
+    0.076,
+    "Fold change in IGR length (95% CrI)",
+    ha="center",
+    va="center",
+    fontsize=13,
 )
 fig.legend(
-    handles=[
-        plt.Line2D(
-            [],
-            [],
-            color=C_SEED1,
-            marker="o",
-            lw=1.6,
-            label="Seed 1 (one genome per genus)",
-        ),
-        plt.Line2D(
-            [], [], color=C_UNF, marker="s", lw=1.6, label="Unfiltered (all genomes)"
-        ),
-        plt.Line2D(
-            [],
-            [],
-            color=st.COLOR_GREY,
-            marker="o",
-            mfc="white",
-            ls="none",
-            label="Seeds 2-5 (estimate)",
-        ),
-    ],
-    loc="lower center",
-    bbox_to_anchor=(0.575, 0.945),
+    handles=handles,
+    loc="upper center",
     ncol=3,
     frameon=False,
-    fontsize=11,
+    bbox_to_anchor=(0.52, 0.063),
+    fontsize=11.5,
 )
-fig.legend(
-    handles=[
-        plt.Line2D([], [], color=C_SEED1, marker="o", lw=1, label="Polarity model"),
-        plt.Line2D([], [], color=C_FULL, marker="s", lw=1, label="Full model"),
-        plt.Line2D(
-            [], [], color="black", marker="o", ls="none", label="Seed 1 (filled)"
-        ),
-        plt.Line2D(
-            [],
-            [],
-            color="black",
-            marker="o",
-            mfc="white",
-            ls="none",
-            label="Seeds 2-5 (hollow)",
-        ),
-    ],
-    loc="lower center",
-    bbox_to_anchor=(0.575, 0.475),
-    ncol=4,
-    frameon=False,
-    fontsize=11,
-)
-fig.text(0.01, 0.955, "(a)", fontsize=16, fontweight="bold", va="bottom")
-fig.text(0.01, 0.485, "(b)", fontsize=16, fontweight="bold", va="bottom")
 
 # %%
 st.save_figure(fig, "sf_seed_robustness", "seed1")

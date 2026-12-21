@@ -19,7 +19,10 @@ import _style as st
 # %%
 #### SETTINGS ####
 PPC_FOLDER = "brms_ppc"
-MODELS = {"both": "Figure 2 model", "sigma": "sigma ~ polarity model"}
+MODELS = {
+    "both": "Main model\nequal σ across polarity classes",
+    "sigma": "Distributional model\nσ varies by polarity class",
+}
 N_BINS = 120
 SMOOTH_BINS = 1.5  # Gaussian smoothing, sd in bins (0 = none)
 CLASS_COLORS = {"same": st.COLOR_SAME, "conv": st.COLOR_CONV, "div": st.COLOR_DIV}
@@ -91,13 +94,13 @@ for g in st.GROUPS:
 
 # %%
 fig, axes = plt.subplots(
-    len(st.GROUPS), len(MODELS), figsize=(12, 3 * len(st.GROUPS)), dpi=300, sharex="row"
+    len(st.GROUPS), len(MODELS), figsize=(13, 19), dpi=300, sharex="row", sharey="row"
 )
 
 for i, g in enumerate(st.GROUPS):
+    p = PPC[g]
     for j, m in enumerate(MODELS):
         ax = axes[i, j]
-        p = PPC[g]
         for c, color in CLASS_COLORS.items():
             if (m, c) not in p:
                 continue
@@ -105,30 +108,34 @@ for i, g in enumerate(st.GROUPS):
             ax.fill_between(p["x"], v["lo"], v["hi"], color=color, alpha=0.25, lw=0)
             ax.plot(p["x"], v["obs"], color=color, lw=1.5)
         ax.grid(alpha=0.2)
+        ax.tick_params(axis="both", labelsize=13, labelleft=True)
         if i == 0:
-            ax.set_title(MODELS[m], fontsize=13)
-        if j == 0:
-            ax.set_ylabel(f"{st.long_label(g)}\nDensity", fontsize=11)
-        if i == len(st.GROUPS) - 1:
-            ax.set_xlabel(r"$\log_{10}$ IGR length (bp)", fontsize=12)
+            ax.set_title(MODELS[m], fontsize=14)
+    axes[i, 0].set_ylabel(f"{st.LABELS[g]}\n({st.ORGANELLE[g]})", fontsize=13)
 
-handles = [
-    mpatches.Patch(color=c, alpha=0.25, label=f"{CLASS_NAMES[k]}: simulated (95% band)")
-    for k, c in CLASS_COLORS.items()
-]
-handles += [
-    plt.Line2D([], [], color=c, lw=1.5, label=f"{CLASS_NAMES[k]}: observed")
-    for k, c in CLASS_COLORS.items()
-]
+handles = []
+for k, c in CLASS_COLORS.items():
+    handles += [
+        plt.Line2D([], [], color=c, lw=1.5, label=f"{CLASS_NAMES[k]}: observed"),
+        mpatches.Patch(
+            color=c, alpha=0.25, lw=0, label=f"{CLASS_NAMES[k]}: simulated (95% band)"
+        ),
+    ]
+
+fig.tight_layout(rect=(0.025, 0.06, 1, 1))
+fig.align_ylabels(axes[:, 0])
+fig.supylabel("Density", fontsize=13, x=0.005)
+fig.text(
+    0.54, 0.055, r"$\log_{10}$ IGR length (bp)", ha="center", va="center", fontsize=13
+)
 fig.legend(
     handles=handles,
-    loc="lower center",
+    loc="upper center",
     ncol=3,
     frameon=False,
-    bbox_to_anchor=(0.5, -0.03),
-    fontsize=11,
+    bbox_to_anchor=(0.54, 0.045),
+    fontsize=11.5,
 )
-fig.tight_layout(rect=(0, 0.02, 1, 1))
 
 # %%
 st.save_figure(fig, "sf_ppc", "seed1")
