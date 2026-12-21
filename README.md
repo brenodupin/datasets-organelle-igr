@@ -17,6 +17,7 @@ Data and analysis scripts accompanying the manuscript on organelle intergenic re
 │   ├── sf_*.py                        # Supplementary figures (one notebook per figure)
 │   ├── st_*.py                        # Supplementary tables (one notebook per table)
 │   ├── st_organelle_contrasts.R       # Separate-fit plastid vs mitochondrial contrasts (called by st_organelle_reversal)
+│   ├── st_polarity_contrasts.R        # Divergent/convergent ratio of the polarity-only fits (run before st_refits)
 │   └── QC_ANS_removed.tsv             # List of ANs removed after quality control
 │
 ├── scripts/                           # Main pipeline
@@ -183,6 +184,12 @@ It writes `all_groups_brms_results.txt` at the project root, with one section pe
 ```bash
 nohup ./scripts/03a_refits.sh > run_refits_nohup.log 2>&1 &
 RUNS="floor_1bp ir_dedup" ./scripts/03a_refits.sh plants_plt   # specific runs and groups
+```
+
+Then compute the divergent/convergent ratio of the polarity-only model, for the main data and `gene_gene_only`. It reads the cached fits (nothing is refitted) and writes `brms_polarity_contrast_row.tsv` in each run folder:
+
+```bash
+Rscript code/st_polarity_contrasts.R
 ```
 
 **7. Posterior predictive checks**

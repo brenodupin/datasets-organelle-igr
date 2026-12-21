@@ -6,7 +6,8 @@
 # - `<g>/brms_polarity/`: polarity-only model on the main data (`scripts/03_run_brms.sh`)
 # - `<g>/brms_refits/<run>/`: refits (`scripts/02a_refits`, `scripts/03a_refits.sh`)
 # - from each run folder: `brms_type_length_row.tsv` and `brms_contrast_row.tsv` (`both` rows),
-#   `brms_polarity_row.tsv` (polarity-only models), `brms_input.tsv` (genome counts)
+#   `brms_polarity_row.tsv` and `brms_polarity_contrast_row.tsv`
+#   (polarity-only models; `code/st_polarity_contrasts.R`), `brms_input.tsv` (genome counts)
 # - `<g>/brms_type_length/brms_input.tsv`: top-1% columns
 #
 # **Outputs** (`code/`)
@@ -79,7 +80,13 @@ for g in st.GROUPS:
             continue
         d = run_folder(g, run)
         if run in POLARITY_ONLY:
-            r, c = st.read_row(d / "brms_polarity_row.tsv"), None
+            r = st.read_row(d / "brms_polarity_row.tsv")
+            c = st.read_row(d / "brms_polarity_contrast_row.tsv")
+            if r is not None and c is None:
+                print(
+                    f"WARNING {g} {run}: no brms_polarity_contrast_row.tsv, "
+                    "run code/st_polarity_contrasts.R"
+                )
         else:
             r = st.read_row(d / "brms_type_length_row.tsv", predictor_type="both")
             c = st.read_row(d / "brms_contrast_row.tsv", model="both")
@@ -88,6 +95,11 @@ for g in st.GROUPS:
             missing.append((g, run))
             continue
         n_igrs[g, run] = r["N_regions"]
+        if c is not None and c["N_regions"] != r["N_regions"]:
+            raise ValueError(
+                f"{g} {run}: contrast row has {c['N_regions']:,} IGRs, "
+                f"results row has {r['N_regions']:,}"
+            )
         genomes = (
             pl.read_csv(inp, separator="\t", columns=["AN"])["AN"].n_unique()
             if inp.exists()
