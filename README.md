@@ -270,6 +270,7 @@ The notebooks in `code/` make every figure and table from the pipeline outputs. 
 | `st_clade_exclusion.py` | Within-genome length ratios without the largest clades | `brms_type_length/brms_input.tsv`, `<group>.tsv`, `tree.nwk` |
 | `st_dataset_overview.py` | Dataset overview, incl. QC counts | `<group>.tsv`, `<group>_summary_igr.tsv`, `code/QC_ANS_removed.tsv`, both `brms_input.tsv` |
 | `st_zero_length.py` | Zero-length IGRs | `<group>_summary_igr.tsv`, `genus_representatives.tsv` |
+| `st_overlaps.py` | Overlapping gene pairs, and comparison with them included | `<AN>.gff3`, `<AN>_clean.gff3`, `<group>_summary_igr.tsv`, `brms_type_length/` |
 | `st_model_comparison.py` | Model comparison (folds, k-fold) | `brms_polarity/`, `brms_type_length/` |
 | `st_dispersion_icc.py` | Residual-SD ratios and ICC | `brms_type_length/brms_sigma_icc_row.tsv` |
 | `st_refits.py` | Robustness refits, incl. top-1% share | `brms_type_length/`, `brms_refits/<run>/` |
