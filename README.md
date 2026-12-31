@@ -267,6 +267,7 @@ The notebooks in `code/` make every figure and table from the pipeline outputs. 
 | `figure2.py` | Figure 2 | `brms_type_length/brms_input.tsv`, `brms_type_length_row.tsv` |
 | `figure3.py` | Figure 3 | `brms_type_length/brms_input.tsv` |
 | `table1.py` | Table 1 | `brms_type_length/`: `brms_input.tsv`, `brms_sigma_icc_row.tsv`, `brms_contrast_row.tsv` |
+| `st_clade_exclusion.py` | Within-genome length ratios without the largest clades | `brms_type_length/brms_input.tsv`, `<group>.tsv`, `tree.nwk` |
 | `st_dataset_overview.py` | Dataset overview, incl. QC counts | `<group>.tsv`, `<group>_summary_igr.tsv`, `code/QC_ANS_removed.tsv`, both `brms_input.tsv` |
 | `st_zero_length.py` | Zero-length IGRs | `<group>_summary_igr.tsv`, `genus_representatives.tsv` |
 | `st_model_comparison.py` | Model comparison (folds, k-fold) | `brms_polarity/`, `brms_type_length/` |
