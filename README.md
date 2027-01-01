@@ -281,12 +281,14 @@ The notebooks in `code/` make every figure and table from the pipeline outputs. 
 | `st_refits.py` | Robustness refits, incl. top-1% share | `brms_type_length/`, `brms_refits/<run>/` |
 | `st_taxon_robustness.py` | Polarity contrasts without a tree, with family- and order-level intervals | `brms_type_length/brms_input.tsv`, `code/st_refits.tsv`, `taxonomy/*.dmp` (NCBI taxdump) |
 | `st_jakobids.py` | Divergent/convergent ratio in jakobid mitochondria vs other protists | `protists_mit/`: `<AN>.gff3`, `protists_mit.tsv`, `protists_mit_summary_igr.tsv`; `taxonomy/*.dmp` (NCBI taxdump) |
+| `st_divconv_lineages.py` | Divergent/convergent ratio of every taxonomic order | `<AN>.gff3`, `<group>.tsv`, `<group>_summary_igr.tsv`; `taxonomy/*.dmp` (NCBI taxdump) |
 | `st_prevalence_correlations.py` | Prevalence vs genome size and intergenic fraction | `brms_type_length/brms_input.tsv` |
 | `st_prevalence_lineages.py` | The same correlations within and among taxonomic orders | `brms_type_length/brms_input.tsv`, `<group>.tsv`, `taxonomy/*.dmp` (NCBI taxdump) |
 | `st_organelle_divconv.py` | Plastid vs mitochondrial divergent/convergent ratio | `brms_combined/` outputs, `code/tables/` (separate-fit contrasts) |
 | `sf_occupancy_scatter.py` | Count share vs bp share per genome | `brms_type_length/brms_input.tsv` |
 | `sf_seed_robustness.py` | Seed 1 vs all genomes, seeds 1-5 | `brms_draws/compiled_polarity/metrics_long.tsv` (no per-group input) |
 | `sf_ppc.py` | Posterior predictive checks | `brms_ppc/` |
+| `sf_divconv_lineages.py` | Divergent/convergent ratio of taxonomic orders in both organelles | `code/st_divconv_lineages_orders.tsv` (no per-group input) |
 
 Run them from the repository root:
 

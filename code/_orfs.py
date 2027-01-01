@@ -1,6 +1,6 @@
 """Find the ORFs that `tigre clean` removed, and split IGRs at them.
 
-Used by st_orfs.py and st_jakobids.py.
+Used by st_orfs.py, st_jakobids.py and st_divconv_lineages.py.
 """
 
 TYPES = {"gene", "tRNA", "rRNA"}
