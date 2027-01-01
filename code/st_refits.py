@@ -24,7 +24,7 @@ RUNS = {
     "main": "Main analysis",
     "drop_longest": "Longest IGR per genome removed",
     "drop_top1pct": "Longest 1% of IGRs removed",
-    "floor_1bp": "Zero-length IGRs (abutting genes) set to 1 bp",
+    "floor_1bp": "Abutting genes included (set to 1 bp)",
     "ir_dedup": "Inverted repeat counted once (plastids)",
     "main_polarity": "Main analysis, polarity-only model",
     "gene_gene_only": "Gene–gene pairs only, polarity-only model",

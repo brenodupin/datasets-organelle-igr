@@ -33,7 +33,7 @@ RUNS = {  # run -> (label, colour, marker)
         "#009E73",
         "s",
     ),
-    "floor_1bp": ("Zero-length IGRs set to 1 bp", "#E69F00", "o"),
+    "floor_1bp": ("Abutting genes included (set to 1 bp)", "#E69F00", "o"),
     "ir_dedup": ("Inverted repeat counted once (plastids)", "#CC79A7", "o"),
 }
 POLARITY_ONLY = {"gene_gene_only"}  # runs fitted with the polarity model only
