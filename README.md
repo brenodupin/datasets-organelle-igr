@@ -272,11 +272,12 @@ The notebooks in `code/` make every figure and table from the pipeline outputs. 
 | `st_dataset_overview.py` | Dataset overview, incl. QC counts | `<group>.tsv`, `<group>_summary_igr.tsv`, `code/QC_ANS_removed.tsv`, both `brms_input.tsv` |
 | `st_zero_length.py` | Zero-length IGRs | `<group>_summary_igr.tsv`, `genus_representatives.tsv` |
 | `st_overlaps.py` | Overlapping gene pairs, and comparison with them included | `<AN>.gff3`, `<AN>_clean.gff3`, `<group>_summary_igr.tsv`, `brms_type_length/` |
+| `st_orfs.py` | IGRs that contain removed ORFs, and comparison with them removed or treated as genes | `<AN>.gff3`, `<group>.tsv`, `<group>_summary_igr.tsv`, `brms_type_length/brms_input.tsv` |
 | `st_model_comparison.py` | Model comparison (folds, k-fold) | `brms_polarity/`, `brms_type_length/` |
 | `st_dispersion_icc.py` | Residual-SD ratios and ICC | `brms_type_length/brms_sigma_icc_row.tsv` |
 | `st_refits.py` | Robustness refits, incl. top-1% share | `brms_type_length/`, `brms_refits/<run>/` |
 | `st_taxon_robustness.py` | Polarity contrasts without a tree, with family- and order-level intervals | `brms_type_length/brms_input.tsv`, `code/st_refits.tsv`, `taxonomy/*.dmp` (NCBI taxdump) |
-| `st_jakobids.py` | Divergent/convergent ratio in jakobid mitochondria vs other protists | `protists_mit/`: `protists_mit.tsv`, `protists_mit_summary_igr.tsv`; `taxonomy/*.dmp` (NCBI taxdump) |
+| `st_jakobids.py` | Divergent/convergent ratio in jakobid mitochondria vs other protists | `protists_mit/`: `<AN>.gff3`, `protists_mit.tsv`, `protists_mit_summary_igr.tsv`; `taxonomy/*.dmp` (NCBI taxdump) |
 | `st_prevalence_correlations.py` | Prevalence vs genome size and intergenic fraction | `brms_type_length/brms_input.tsv` |
 | `st_prevalence_lineages.py` | The same correlations within and among taxonomic orders | `brms_type_length/brms_input.tsv`, `<group>.tsv`, `taxonomy/*.dmp` (NCBI taxdump) |
 | `st_organelle_divconv.py` | Plastid vs mitochondrial divergent/convergent ratio | `brms_combined/` outputs, `code/tables/` (separate-fit contrasts) |

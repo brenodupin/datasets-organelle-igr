@@ -15,23 +15,27 @@
 #   genera, whose mean ratio is at least the jakobid one.
 # - Other orders: orders with at least `MIN_GENERA` genera.
 #
-# The analysis with all genomes is the one reported in the main text. The second version keeps only
-# genomes with at least 3 IGRs in both classes.
+# Every test is run with all genomes, and with only the genomes that have at least 3 IGRs in both
+# classes. It is also run with the ORFs that `tigre clean` removed ignored (as in the other analyses)
+# or treated as genes, which splits the IGRs at the ORFs (see `st_orfs.py`).
 #
 # **Inputs**
 # - `protists_mit/protists_mit.tsv`, `protists_mit/protists_mit_summary_igr.tsv`
+# - `protists_mit/**/<AN>.gff3`: original annotations, for the ORFs
 # - `taxonomy/nodes.dmp`, `taxonomy/merged.dmp`, `taxonomy/names.dmp`, from
 #   https://ftp.ncbi.nih.gov/pub/taxonomy/taxdump.tar.gz
 #
 # **Outputs** (`code/`)
 # - `st_jakobids.tsv`: the tests
-# - `st_jakobids_lineages.tsv`: ratio of every jakobid genus and of every other order (all genomes)
+# - `st_jakobids_lineages.tsv`: ratio of every jakobid genus and of every other order (all genomes,
+#   ORFs ignored and treated as genes)
 
 # %%
 import numpy as np
 import polars as pl
 
 import _style as st
+from _orfs import load_orfs, orfs_in, split_igr
 
 # %%
 #### SETTINGS ####
@@ -93,28 +97,56 @@ def genus_means(genomes, rng=None):
 taxa = pl.read_csv(st.BASE / GROUP / f"{GROUP}.tsv", separator="\t").select(
     "AN", "ncbi_taxid", "ncbi_genus"
 )
-igrs = (
-    pl.read_csv(st.BASE / GROUP / f"{GROUP}_summary_igr.tsv", separator="\t")
-    .filter(pl.col("Polarity").is_in(["+-", "-+"]) & (pl.col("Length") > 0))
-    .join(taxa, on="AN")
-)
-genomes = [
-    {
-        "genus": d["ncbi_genus"][0],
-        "taxid": d["ncbi_taxid"][0],
-        "y": np.log10(d["Length"].to_numpy()),
-        "is_div": (d["Polarity"] == "-+").to_numpy(),
-    }
-    for _, d in igrs.group_by("AN", maintain_order=True)
-]
-missing = set(JAKOBIDS) - {g["genus"] for g in genomes}
+size = dict(st.load_genomes(GROUP).select("AN", "Genome_length").iter_rows())
+summary = pl.read_csv(
+    st.BASE / GROUP / f"{GROUP}_summary_igr.tsv", separator="\t"
+).filter(pl.col("Length") > 0)
+files = {p.name.removesuffix(".gff3"): p for p in (st.BASE / GROUP).rglob("*.gff3")}
+missing = set(summary["AN"]) - files.keys()
 if missing:
-    raise ValueError(f"Jakobid genera not found: {sorted(missing)}")
+    raise FileNotFoundError(
+        f"{len(missing):,} genomes without a .gff3, e.g. {sorted(missing)[:3]}"
+    )
+orfs = {an: load_orfs(files[an]) for an in summary["AN"].unique()}
+pieces = [
+    (an, p, n)
+    for an, pol, start, end in summary.select(
+        "AN", "Polarity", "Start", "End"
+    ).iter_rows()
+    for p, n in split_igr(orfs_in(orfs[an], start, end, size[an]), start, end, pol)
+]
+versions = {
+    "ignored": summary.select("AN", "Polarity", "Length"),
+    "treated as genes": pl.DataFrame(
+        pieces, schema=["AN", "Polarity", "Length"], orient="row"
+    ),
+}
+
+
+def load_genomes(igrs):
+    """Convergent and divergent IGRs of each genome that has both."""
+    d = igrs.filter(pl.col("Polarity").is_in(["+-", "-+"])).join(taxa, on="AN")
+    return [
+        {
+            "genus": x["ncbi_genus"][0],
+            "taxid": x["ncbi_taxid"][0],
+            "y": np.log10(x["Length"].to_numpy()),
+            "is_div": (x["Polarity"] == "-+").to_numpy(),
+        }
+        for _, x in d.group_by("AN", maintain_order=True)
+    ]
+
 
 # %%
-rng = np.random.default_rng(SEED)
+names = {r[0]: r[1] for r in read_dmp("names.dmp", 4) if r[3] == "scientific name"}
 rows, lineages = [], []
-for k in MIN_IGRS:
+for treatment, k in [(v, k) for v in versions for k in MIN_IGRS]:
+    if k == MIN_IGRS[0]:
+        rng = np.random.default_rng(SEED)
+        genomes = load_genomes(versions[treatment])
+        missing = set(JAKOBIDS) - {g["genus"] for g in genomes}
+        if missing:
+            raise ValueError(f"Jakobid genera not found: {sorted(missing)}")
     kept = [g for g in genomes if min(g["is_div"].sum(), (~g["is_div"]).sum()) >= k]
     jak = [g for g in kept if g["genus"] in JAKOBIDS]
     others = [g for g in kept if g["genus"] not in JAKOBIDS]
@@ -142,6 +174,7 @@ for k in MIN_IGRS:
 
     rows.append(
         {
+            "ORFs": treatment,
             "Minimum IGRs per class": k,
             "Jakobid genomes": len(jak),
             "Jakobid genera": j.size,
@@ -158,13 +191,12 @@ for k in MIN_IGRS:
         }
     )
     if k == MIN_IGRS[0]:
-        names = {
-            r[0]: r[1] for r in read_dmp("names.dmp", 4) if r[3] == "scientific name"
-        }
         for genus, r in jak_means.items():
-            lineages.append(("Jakobid genus", genus, 1, r))
+            lineages.append((treatment, "Jakobid genus", genus, 1, r))
         for t, r in orders.items():
-            lineages.append(("Other order", names[t], len(r), float(np.mean(r))))
+            lineages.append(
+                (treatment, "Other order", names[t], len(r), float(np.mean(r)))
+            )
 
 # %%
 table = pl.DataFrame(rows)
@@ -172,17 +204,18 @@ st.save_table(table, "st_jakobids")
 st.show(table)
 
 # %%
+RATIO = "Divergent/convergent ratio, ORFs "
 lineage_table = (
     pl.DataFrame(
-        lineages, schema=["Group", "Lineage", "Genera", "log_ratio"], orient="row"
+        lineages,
+        schema=["ORFs", "Group", "Lineage", "Genera", "log_ratio"],
+        orient="row",
     )
-    .sort(["Group", "log_ratio"], descending=[False, True])
-    .select(
-        "Group",
-        "Lineage",
-        "Genera",
-        (10 ** pl.col("log_ratio")).round(2).alias("Divergent/convergent ratio"),
-    )
+    .with_columns((10 ** pl.col("log_ratio")).round(2).alias("ratio"))
+    .pivot("ORFs", index=["Group", "Lineage"], values=["Genera", "ratio"])
+    .rename({f"ratio_{v}": RATIO + v for v in versions})
+    .rename({f"Genera_{v}": f"Genera, ORFs {v}" for v in versions})
+    .sort(["Group", RATIO + "ignored"], descending=[False, True], nulls_last=True)
 )
 st.save_table(lineage_table, "st_jakobids_lineages")
 st.show(lineage_table)
