@@ -276,6 +276,7 @@ The notebooks in `code/` make every figure and table from the pipeline outputs. 
 | `st_dispersion_icc.py` | Residual-SD ratios and ICC | `brms_type_length/brms_sigma_icc_row.tsv` |
 | `st_refits.py` | Robustness refits, incl. top-1% share | `brms_type_length/`, `brms_refits/<run>/` |
 | `st_taxon_robustness.py` | Polarity contrasts without a tree, with family- and order-level intervals | `brms_type_length/brms_input.tsv`, `code/st_refits.tsv`, `taxonomy/*.dmp` (NCBI taxdump) |
+| `st_jakobids.py` | Divergent/convergent ratio in jakobid mitochondria vs other protists | `protists_mit/`: `protists_mit.tsv`, `protists_mit_summary_igr.tsv`; `taxonomy/*.dmp` (NCBI taxdump) |
 | `st_prevalence_correlations.py` | Prevalence vs genome size and intergenic fraction | `brms_type_length/brms_input.tsv` |
 | `st_organelle_divconv.py` | Plastid vs mitochondrial divergent/convergent ratio | `brms_combined/` outputs, `code/tables/` (separate-fit contrasts) |
 | `sf_occupancy_scatter.py` | Count share vs bp share per genome | `brms_type_length/brms_input.tsv` |
