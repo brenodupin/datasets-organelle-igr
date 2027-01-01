@@ -53,7 +53,7 @@ for g in st.GROUPS:
     for metric, mlabel in PREVALENCE.items():
         row = {"Dataset": st.long_label(g), "Prevalence": mlabel, "Genomes": pg.height}
         for col, tlabel in TARGETS.items():
-            rng = np.random.default_rng(st.SEED)  # same stream as Figure 3
+            rng = np.random.default_rng(st.SEED)  # same stream as Figure 5
             rho = st.boot_ci(pg[metric], pg[col], spearmanr, rng)
             tau = st.boot_ci(pg[metric], pg[col], kendalltau, rng)
             row[f"Spearman ρ, {tlabel} (95% CI)"] = st.fmt_ci(*rho[:3], 3)

@@ -79,7 +79,7 @@ COLOR_IGF = "#CC79A7"  # reddish purple (intergenic fraction)
 COLOR_GREY = "#8a8984"
 COLOR_HIGHLIGHT = "#F0E442"  # yellow
 
-# Figure 3 settings (also used by st_prevalence_correlations)
+# Figure 5 settings (also used by st_prevalence_correlations)
 MIN_PAIRS = 5
 N_BOOT = 2000
 SEED = 42
@@ -107,12 +107,12 @@ def out_path(name, scope):
 
 
 def tick_label(g, an=None, igr=None):
-    """Dataset name, optionally with genome (AN) and IGR counts."""
+    """Dataset name, optionally with the number of genomes (n) and IGRs."""
     name = LABELS[g]
     if an is None:
         return name
     igr_txt = f"IGR≈{igr / 1e6:.1f}M" if igr > 1e6 else f"IGR={igr:,}"
-    return f"{name}\n(AN={an:,}\n{igr_txt})"
+    return f"{name}\n(n={an:,}\n{igr_txt})"
 
 
 def organelle_divider(ax):

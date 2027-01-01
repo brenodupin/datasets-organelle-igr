@@ -12,7 +12,9 @@ Data and analysis scripts accompanying the manuscript on organelle intergenic re
 │   ├── _style.py                      # Shared settings, loaders and formatting helpers
 │   ├── figure1.py                     # Figure 1: within-genome length difference and intergenic occupancy
 │   ├── figure2.py                     # Figure 2: polarity fold changes vs same-polarity IGRs
-│   ├── figure3.py                     # Figure 3: opposite-polarity prevalence vs genome size and intergenic fraction
+│   ├── figure3.py                     # Figure 3: polarity ratios in the main analysis and the refits
+│   ├── figure4.py                     # Figure 4: divergent/convergent ratio in mitochondria and plastids
+│   ├── figure5.py                     # Figure 5: opposite-polarity prevalence vs genome size and intergenic fraction
 │   ├── table1.py                      # Table 1: dataset composition, IGR length and divergent/convergent ratio
 │   ├── sf_*.py                        # Supplementary figures (one notebook per figure)
 │   ├── st_*.py                        # Supplementary tables (one notebook per table)
@@ -265,8 +267,9 @@ The notebooks in `code/` make every figure and table from the pipeline outputs. 
 |---|---|---|
 | `figure1.py` | Figure 1 | `brms_type_length/brms_input.tsv` |
 | `figure2.py` | Figure 2 | `brms_type_length/brms_input.tsv`, `brms_type_length_row.tsv` |
-| `figure3.py` | Figure 3 | `brms_type_length/brms_input.tsv` |
-| `figure5.py` | Figure 5 | `code/st_organelle_divconv.tsv` (no per-group input) |
+| `figure3.py` | Figure 3 | `brms_type_length/`, `brms_polarity/`, `brms_refits/<run>/` |
+| `figure4.py` | Figure 4 | `code/st_organelle_divconv.tsv` (no per-group input) |
+| `figure5.py` | Figure 5 | `brms_type_length/brms_input.tsv` |
 | `table1.py` | Table 1 | `brms_type_length/`: `brms_input.tsv`, `brms_sigma_icc_row.tsv`, `brms_contrast_row.tsv` |
 | `st_clade_exclusion.py` | Within-genome length ratios without the largest clades | `brms_type_length/brms_input.tsv`, `<group>.tsv`, `tree.nwk` |
 | `st_dataset_overview.py` | Dataset overview, incl. QC counts | `<group>.tsv`, `<group>_summary_igr.tsv`, `code/QC_ANS_removed.tsv`, both `brms_input.tsv` |
@@ -282,7 +285,6 @@ The notebooks in `code/` make every figure and table from the pipeline outputs. 
 | `st_prevalence_lineages.py` | The same correlations within and among taxonomic orders | `brms_type_length/brms_input.tsv`, `<group>.tsv`, `taxonomy/*.dmp` (NCBI taxdump) |
 | `st_organelle_divconv.py` | Plastid vs mitochondrial divergent/convergent ratio | `brms_combined/` outputs, `code/tables/` (separate-fit contrasts) |
 | `sf_occupancy_scatter.py` | Count share vs bp share per genome | `brms_type_length/brms_input.tsv` |
-| `sf_refits_forest.py` | Refits forest plot | `brms_type_length/`, `brms_polarity/`, `brms_refits/<run>/` |
 | `sf_seed_robustness.py` | Seed 1 vs all genomes, seeds 1-5 | `brms_draws/compiled_polarity/metrics_long.tsv` (no per-group input) |
 | `sf_ppc.py` | Posterior predictive checks | `brms_ppc/` |
 
@@ -293,7 +295,7 @@ python code/figure1.py
 for f in code/st_*.py code/sf_*.py; do python "$f"; done
 ```
 
-**Unfiltered versions.** `figure1-3`, `sf_occupancy_scatter` and `st_prevalence_correlations` read the `SCOPE` environment variable (default `seed1`). With `SCOPE=unfiltered` they read `<group>/brms_polarity_sensitivity_unfiltered/` and add `_unfiltered` to their output names, so the main outputs are never overwritten:
+**Unfiltered versions.** `figure1`, `figure2`, `figure5`, `sf_occupancy_scatter` and `st_prevalence_correlations` read the `SCOPE` environment variable (default `seed1`). With `SCOPE=unfiltered` they read `<group>/brms_polarity_sensitivity_unfiltered/` and add `_unfiltered` to their output names, so the main outputs are never overwritten:
 
 ```bash
 SCOPE=unfiltered python code/figure1.py   # writes figure1_unfiltered.png

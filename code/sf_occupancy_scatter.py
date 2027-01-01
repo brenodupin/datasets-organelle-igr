@@ -63,7 +63,7 @@ for ax, g in zip(axs, st.GROUPS):
     ax.text(
         0.97,
         0.03,
-        f"{100 * above.mean():.1f}% above\n(AN={pg.height:,})",
+        f"{100 * above.mean():.1f}% above\n(n={pg.height:,})",
         transform=ax.transAxes,
         ha="right",
         va="bottom",

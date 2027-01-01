@@ -1,139 +1,155 @@
 # %% [markdown]
-# # Figure 5: divergent/convergent ratio in mitochondria and plastids of the same groups
+# # Figure 5: opposite-polarity prevalence vs genome size and intergenic fraction
 #
-# **Inputs**
-# - `code/st_organelle_divconv.tsv`: combined mitochondrial + plastid model (`code/st_organelle_divconv.py`)
+# **Inputs** (`<g>` = each of the 8 datasets, e.g. `plants_plt/`)
+# - `<g>/brms_type_length/brms_input.tsv`: fitted IGRs, seed 1 (`scripts/02_prepare_brms`)
 #
 # **Outputs** (`code/`)
 # - `figure5.png`
 #
-# (a) Divergent/convergent ratio of each organelle. (b) Plastid ratio divided by mitochondrial ratio.
+# **Scope:** `SCOPE=unfiltered python code/figure5.py` reads
+# `<g>/brms_polarity_sensitivity_unfiltered/brms_input.tsv` and writes `figure5_unfiltered.png`.
 
 # %%
-import re
-
 import matplotlib.pyplot as plt
-import matplotlib.ticker as mticker
+import matplotlib.patches as mpatches
+import numpy as np
 import polars as pl
+from scipy.stats import kendalltau, spearmanr
 
 import _style as st
 
 # %%
 #### SETTINGS ####
-GROUPS = ["Plants", "Protists", "Green algae"]
-AVERAGE = "Average (equal weights)"
-COLOR_MITO = "#6b6a66"  # dark grey
-COLOR_PLASTID = st.VIOLIN_COLOR  # teal green
-MITO = "Mitochondria: div/conv (95% CrI)"
-PLASTID = "Plastids: div/conv (95% CrI)"
-RATIO = "Plastid/mitochondrial ratio of div/conv (95% CrI)"
-YLIM = (0.6, 5.2)
-TICKS = [0.6, 0.8, 1, 1.5, 2, 3, 4, 5]
+# SCOPE env variable (default seed1): "seed1": one genome per genus (main figure) | "unfiltered": all genomes (SI)
+SCOPE = st.get_scope("seed1")
+NEGLIGIBLE_BAND = 0.2
 ##################
 
+print(f"Scope: {SCOPE} ({st.SCOPES[SCOPE]}/brms_input.tsv)")
+print(f"Folder where groups (data) folder should be: {st.BASE}")
+print(
+    f"Genomes with >= {st.MIN_PAIRS} fitted IGRs, {st.N_BOOT} bootstrap replicates, seed {st.SEED}"
+)
 
-def parse(cell):
-    """'est (lo, hi)' -> three floats."""
-    m = re.fullmatch(r"([\d.]+) \(([\d.]+), ([\d.]+)\)", cell.strip())
-    if m is None:
-        raise ValueError(f"cannot read estimate {cell!r}")
-    est, lo, hi = map(float, m.groups())
-    if not lo <= est <= hi:
-        raise ValueError(f"estimate outside its interval: {cell!r}")
-    return est, lo, hi
+# %%
+# Opposite-polarity prevalence (count-based: convergent + divergent IGRs / all IGRs) per genome,
+# correlated with genome size and intergenic fraction. Same function, seed and bootstrap as st_prevalence_correlations.
+TARGETS = {
+    "genome_size_bp": "genome size",
+    "intergenic_fraction": "intergenic fraction",
+}
 
+rows = []
+legend_data = {}
 
-def draw(ax, x, cell, color):
-    """Estimate and 95% CrI; open marker if the interval includes 1."""
-    est, lo, hi = parse(cell)
+for g in st.GROUPS:
+    per_genome = st.per_genome_prevalence(st.load_input(g, SCOPE))
+    legend_data[g] = {"an": per_genome.height}
+    print(f"{g} (N genomes = {per_genome.height:,})")
+
+    for col, target in TARGETS.items():
+        rng = np.random.default_rng(st.SEED)
+        rho, lo, hi, n = st.boot_ci(
+            per_genome["prev_count"], per_genome[col], spearmanr, rng
+        )
+        tau, tlo, thi, _ = st.boot_ci(
+            per_genome["prev_count"], per_genome[col], kendalltau, rng
+        )
+        rows.append(
+            {
+                "group": g,
+                "target": target,
+                "rho": rho,
+                "ci_low": lo,
+                "ci_high": hi,
+                "tau": tau,
+                "tau_low": tlo,
+                "tau_high": thi,
+                "n": n,
+            }
+        )
+        print(f"  rho (prevalence, {target:19s}) = {rho:.3f} ({lo:.3f}  {hi:.3f})")
+        print(f"  tau (prevalence, {target:19s}) = {tau:.3f} ({tlo:.3f}  {thi:.3f})")
+    print()
+
+data = pl.DataFrame(rows)
+
+# %%
+# ==========
+# Panel: Spearman's rho with opposite-polarity gene-pair prevalence
+# ==========
+fig, ax = plt.subplots(figsize=(15, 7.5), dpi=300)
+
+x_pos = dict(zip(st.GROUPS, st.POSITIONS))
+small_marker = {"metazoans_mit", "plants_plt", "protists_plt"}
+
+MARKER_SIZE = "D"  # genome size
+MARKER_IGF = "o"  # intergenic fraction
+
+ax.axhspan(-NEGLIGIBLE_BAND, NEGLIGIBLE_BAND, color="gray", alpha=0.12, zorder=1)
+ax.axhline(0.0, linewidth=1, color="black")
+
+for row in data.iter_rows(named=True):
+    xi = x_pos[row["group"]]
+    is_size = row["target"] == "genome size"
+    x = xi - 0.15 if is_size else xi + 0.15
     ax.errorbar(
         x,
-        est,
-        yerr=[[est - lo], [hi - est]],
-        fmt="o",
-        color=color,
-        markersize=8,
-        markerfacecolor="white" if lo <= 1 <= hi else color,
-        markeredgewidth=1.5,
+        row["rho"],
+        yerr=[[row["rho"] - row["ci_low"]], [row["ci_high"] - row["rho"]]],
+        fmt=MARKER_SIZE if is_size else MARKER_IGF,
+        color=st.COLOR_SIZE if is_size else st.COLOR_IGF,
+        markersize=7 if row["group"] not in small_marker else 4.5,
         capsize=4,
         capthick=1.5,
         elinewidth=1.5,
         zorder=3,
     )
-    print(f"  {est:.2f} ({lo:.2f}, {hi:.2f})")
 
-
-# %%
-table = pl.read_csv(st.CODE_DIR / "st_organelle_divconv.tsv", separator="\t")
-data = {r["Lineage"]: r for r in table.iter_rows(named=True)}
-missing = [g for g in GROUPS + [AVERAGE] if g not in data]
-if missing:
-    raise ValueError(f"st_organelle_divconv.tsv has no row for {missing}")
-
-# %%
-fig, axes = plt.subplots(
-    1, 2, figsize=(15, 7), dpi=300, sharey=True, gridspec_kw={"wspace": 0.2}
+st.organelle_divider(ax)
+ax.set_xticks(st.POSITIONS)
+ax.set_xticklabels(
+    [f"{st.LABELS[g]}\n(n={legend_data[g]['an']:,})" for g in st.GROUPS],
+    rotation=0,
+    fontsize=13,
 )
-labels = GROUPS + ["Average"]
-
-for i, g in enumerate(GROUPS + [AVERAGE], start=1):
-    print(f"{g}: mitochondria, plastids, plastid/mitochondrial")
-    draw(axes[0], i - 0.15, data[g][MITO], COLOR_MITO)
-    draw(axes[0], i + 0.15, data[g][PLASTID], COLOR_PLASTID)
-    draw(axes[1], i, data[g][RATIO], "black")
-
-for ax, letter, ylabel in (
-    (axes[0], "(a)", "Divergent/convergent ratio of IGR length"),
-    (axes[1], "(b)", "Plastid ratio / mitochondrial ratio"),
-):
-    ax.set_yscale("log")
-    ax.set_ylim(*YLIM)
-    ax.yaxis.set_major_locator(mticker.FixedLocator(TICKS))
-    ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{v:g}"))
-    ax.yaxis.set_minor_locator(mticker.NullLocator())
-    ax.tick_params(axis="y", labelsize=13, labelleft=True)
-    ax.axhline(1.0, linewidth=1, color="black", alpha=0.5, zorder=1)
-    ax.axvline(
-        len(GROUPS) + 0.5, color="gray", linestyle="--", alpha=0.3, linewidth=1.5
-    )
-    ax.set_xlim(0.5, len(labels) + 0.5)
-    ax.set_xticks(range(1, len(labels) + 1))
-    ax.set_xticklabels(labels, fontsize=13)
-    ax.annotate(
-        "(equal weights)",
-        xy=(len(labels), 0),
-        xycoords=ax.get_xaxis_transform(),
-        xytext=(0, -23),
-        textcoords="offset points",
-        ha="center",
-        va="top",
-        fontsize=10,
-    )
-    ax.set_ylabel(ylabel, fontsize=13)
-    ax.grid(axis="y", alpha=0.2)
-    ax.text(
-        -0.08,
-        1.03,
-        letter,
-        transform=ax.transAxes,
-        fontsize=16,
-        fontweight="bold",
-    )
-
-handles = [
-    plt.Line2D([], [], color=c, marker="o", ms=8, lw=1.5, label=lab)
-    for c, lab in ((COLOR_MITO, "Mitochondria"), (COLOR_PLASTID, "Plastids"))
-]
-open_marker = plt.Line2D(
-    [], [], color="black", marker="o", ms=8, mfc="white", mew=1.5, ls="none"
+ax.set_xlim(st.XLIM)
+ax.set_ylim(-1, 1)
+ax.set_ylabel(
+    "Spearman's " r"$\rho$" " with opposite-polarity gene-pair prevalence",
+    fontsize=13,
 )
-axes[0].legend(
-    handles=handles + [open_marker],
-    labels=["Mitochondria", "Plastids", "95% CrI includes 1"],
+ax.grid(axis="y", alpha=0.2)
+ax.legend(
+    handles=[
+        plt.Line2D(
+            [0],
+            [0],
+            marker=MARKER_SIZE,
+            linestyle="none",
+            color=st.COLOR_SIZE,
+            markersize=8,
+            label="Genome size",
+        ),
+        plt.Line2D(
+            [0],
+            [0],
+            marker=MARKER_IGF,
+            linestyle="none",
+            color=st.COLOR_IGF,
+            markersize=8,
+            label="Intergenic fraction",
+        ),
+        mpatches.Patch(
+            color="gray", alpha=0.12, label=f"Very weak (|ρ| < {NEGLIGIBLE_BAND})"
+        ),
+    ],
     frameon=False,
     fontsize=11.5,
     loc="upper left",
 )
+st.organelle_labels(ax, -0.13)
 
 # %%
-st.save_figure(fig, "figure5", "seed1")
+st.save_figure(fig, "figure5", SCOPE)
